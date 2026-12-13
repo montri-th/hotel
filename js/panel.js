@@ -119,8 +119,19 @@ export function provenance(ctx = {}, boundary = '', {rail = false, retail = fals
     rail ? `CityMETER Transit ${thaiDate(meta.context?.rail?.asOf || '')}`.trim() : '',
     retail ? 'CityMETER Shopping centers' : '',
     terrain ? `SRTM 30 ม. (2543)${ctx.osmDate ? ` · OSM ${thaiDate(ctx.osmDate)}` : ''}` : '',
-    site ? `ไซต์ ${site.source || 'งานวิจัย'} ${thaiDate(site.on || '')}`.trim() : ''].filter(Boolean);
+    site ? `ไซต์ ${site.source || 'งานวิจัย'} ${thaiDate(site.on || '')}`.trim() : '',
+    // TS-21: the visitors file of Administrative Area joins the source part when the view shows its section.
+    ctx.trend && ctx.trendSource ? ctx.trendSource : ''].filter(Boolean);
   return `<p class="hint panel-foot provenance"><span class="prov-part" data-prov="dataset">${pic('dataset')}<span class="sr-only">ชุดข้อมูล </span>CityMETER Hotel</span> <span class="prov-part" data-prov="source"><span class="sr-only">แหล่ง</span>จาก ${esc(sources.join(' · '))}</span><span class="prov-part" data-prov="date">${pic('date')}<span class="sr-only">ตรวจ </span>${esc(thaiDate(meta.checkedOn || ''))}</span><span class="prov-part" data-prov="boundary">${pic('area')}<span class="sr-only">ขอบเขต </span>${esc(boundary)}</span><span class="prov-part prov-method"><a href="${METHOD_URL}" target="_blank" rel="noopener">วิธีนับ</a></span></p>`;
+}
+
+/**
+ * TS-21: the visitors section of a province — the Ministry of Tourism and Sports' visits by month from Administrative
+ * Area's shared file (js/trend-view.js renders the reading); a district shows its province.
+ */
+export function visitorsSection(html, provinceCode) {
+  if (!html) return '';
+  return `<section class="panel-section trend-section" aria-labelledby="visitors-title"><div class="section-heading">${heading('date', `ผู้เยี่ยมเยือน${provinceName(provinceCode)}`, 'visitors-title')}<span class="hint">คน-ครั้งต่อเดือน</span></div>${html}</section>`;
 }
 
 /* ---------- shared fragments ---------- */
@@ -323,7 +334,7 @@ export function renderOverview({insight, summary, overview, focusMode = 'auto', 
   const chains = overview.chains.length && !chainCard ? `<section class="panel-section"><div class="section-heading">${heading('chain', `เครือที่มี${unit.subject}มากที่สุด`)}<span class="hint"><button type="button" class="link-button" data-action="open-charts" data-value="chains">ดูทุกเครือ</button></span></div>${chainChips(overview.chains, unit)}
     <p class="fact-line">${pic('chain', 'fact-icon')}มีแบรนด์ ${nw(`<strong class="data-number">${num(overview.branded.count)}</strong> แห่ง`)} · ${nw(`${num(overview.branded.rooms)} ห้อง`)}</p></section>` : '';
   const rail = stationRanking(stations, unit, {title: `สถานีที่มี${unit.subject}รอบ ๆ มากที่สุด`});
-  return `${chainCard}${aha}${metrics}${provinceList}${ranking}${rail}${mix}${sizes}${chains}${chainCard ? '' : actionBar({kind: 'overview', province: province ? provinceName(province) : ''})}${provenance(ctx, scopeText, {rail: Boolean(rail || insight.rail?.focus?.within)})}`;
+  return `${chainCard}${aha}${metrics}${provinceList}${ranking}${rail}${mix}${sizes}${chains}${ctx.trend || ''}${chainCard ? '' : actionBar({kind: 'overview', province: province ? provinceName(province) : ''})}${provenance(ctx, scopeText, {rail: Boolean(rail || insight.rail?.focus?.within)})}`;
 }
 
 /* ---------- Empty selections (EVID-05) ---------- */
@@ -363,7 +374,7 @@ export function renderArea(p, classOf, ctx = {}) {
     </section>
 `;
   const boundary = `${place} ${prov}`;
-  if (!p.count) return `${head}${provenance(ctx, boundary)}`;
+  if (!p.count) return `${head}${ctx.trend || ''}${provenance(ctx, boundary)}`;
   const chains = p.chains.length ? `<section class="panel-section"><div class="section-heading">${heading('chain', 'เครือโรงแรม')}<span class="hint">มีแบรนด์ ${num(p.branded.count)} แห่ง</span></div>${chainChips(p.chains, unit)}</section>` : '';
   const meeting = p.meeting ? `<p class="fact-line" title="ห้องประชุมตามทะเบียนที่พัก ททท.">${pic('meeting', 'fact-icon')}มีห้องประชุม ${nw(`${num(p.meeting)} แห่ง`)}</p>` : '';
   return `${head}    <section class="panel-section"><div class="section-heading">${heading('segment', 'ประเภทที่พัก')}<span class="hint">${esc(unit.one)}</span></div>${groupBars(p.byGroup, unit)}</section>
@@ -372,6 +383,7 @@ export function renderArea(p, classOf, ctx = {}) {
     ${chains}
     <section class="panel-section"><div class="section-heading">${heading('hotel', 'ที่พัก')}<span class="hint">เรียงตามห้อง</span></div>${hotelList(p.rows.slice(0, listLimit))}
       ${p.count > listLimit ? moreButton(p.count) : ''}</section>
+    ${ctx.trend || ''}
     ${provenance(ctx, boundary, {rail: Boolean(p.rail?.base)})}`;
 }
 

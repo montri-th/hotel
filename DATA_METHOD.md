@@ -166,6 +166,26 @@ walking route, a travel time or a catchment.
   are within ½–2× the hotel's own (both known), nearest first, up to 10; plus every record within 2,000 m of any group.
   Reads every row of the dataset, so it does not move with the filters. A screening aid, not an STR competitive set.
 
+## 6a. Visitors by month (0.8.0, time-series plan TS-21)
+
+- **File:** `../administrativearea/data/trend/visitors.json`, CityMETER · Administrative Area's shared trend file
+  (`citymeter-trend/1`), read by its address beside this page (time-series plan OD-T7): no production call and no
+  copy in this repository. It carries the Ministry of Tourism and Sports' visitors per province, 24 months, measure
+  “ผู้เยี่ยมเยือน”, unit คน-ครั้ง (visits: a person who visits two provinces counts in both, so the file has no
+  country total and provinces are never summed), the months the ministry still marks preliminary shaded by the
+  shared module. Its own method lives in Administrative Area's DATA_METHOD.md.
+- **Where it shows:** the overview with a จังหวัด filter (that province) and a district (its province, from the
+  district's own `province`); the country view shows none. Reading: the shared trend module
+  (`js/shell/trend.js`, citymeter-shell 0.7.2) — the latest 12 months against the 12 before, a season chart, the
+  badge and the table behind “ดูเป็นตาราง”; direction rule `monthly-12v12` (±2 % reads ทรงตัว).
+- **Provenance:** the file's provider, “through CityMETER Administrative Area”, and the date the file was read join
+  the source part of the view's one provenance line (`ctx.trendSource`), only while the view shows the section.
+- **Optional file:** a site without it (404) does not offer the section and says nothing; another failure is said
+  like any optional file (`PARTIAL.visitors`). A province the file has no row for shows no section, never an empty chart.
+- **No history of the supply:** the research sheet and CityMETER Hotel V3 carry the stays as recorded now, with no
+  dates of opening or closing that would make a series of rooms; the page does not show a trend of rooms or stays,
+  and the visitors are context of the province, never a demand, an occupancy or a market size of the stays.
+
 ## 7. Colour and categorical rules
 
 - Rooms → Location Intelligence Profile for LDS 0.9.7 `li.supply` (scaleVersion `671112f3…c497`); records → LDS 0.9.7
