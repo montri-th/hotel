@@ -57,7 +57,9 @@ import {installAreaLayers, installAreaLabels, buildAreaModel, setFillSwitchZoom,
 import {installProvinceLayers, buildProvinceModel, PROVINCE_FILL_MAX_ZOOM, PROVINCE_LABEL_MAX_ZOOM} from './provinces.js';
 import {createFrameStore, provinceLocator} from './frames.js';
 import {buildOverview, buildAreaProfile, buildHotelDetail, buildBuildingProfile, buildChainProfile, buildStationProfile, stationsOf, listOrder, STATION_RADIUS_M} from './profile-model.js';
-import {renderOverview, renderArea, renderBuilding, renderHotel, renderStation, renderChainCard, renderFilterChips, terrainChipsHTML, subLine, esc, num, pct, words, meters, priceText} from './panel.js';
+import {renderOverview, renderArea, renderBuilding, renderHotel, renderStation, renderChainCard, renderFilterChips, terrainChipsHTML, subLine, esc, num, pct, words, meters, priceText, visitorsSection} from './panel.js';
+import {VISITORS_FILE, visitorsAt, visitorsBlock, visitorsSource} from './trend-view.js';
+import {LANG} from './shell/i18n.js';
 import {installStationLayer} from './stations.js';
 import {joinBuildings, nearestBuilding, buildingsAtPoints} from './shell/building-join.js';
 import {buildMapStyle, basemapPalette, TILEJSON_URL, MASSING_BEFORE, VENUE_XRAY_BEFORE} from './shell/map-style.js';
@@ -89,6 +91,8 @@ const mobilePortrait = () => matchMedia('(max-width: 760px) and (orientation: po
 
 const state = {
   data: null, index: null, provincesGeo: null, frames: null,
+  // TS-21: Administrative Area's shared visitors file, read once when a province or a district first shows.
+  visitors: {status: 'idle', doc: null},
   scopeRows: [], baseRows: [], rows: [], insight: null,
   view: 'areas', page: 0, metric: 'rooms', stationById: new Map(), stationProfile: null, stations: null,
   focusAreaIds: [], autoFocus: true, focusIds: [], selectedArea: '', selectedId: '',
@@ -339,7 +343,34 @@ const countClassOf = a => state.areaModel?.byId.get(a.id)?.fill || 'var(--scale-
 function panelCtx() {
   const f = values();
   const osm = /planet\/(\d{4})(\d{2})(\d{2})_/.exec(state.tileTemplate || '');
-  return {meta: state.data.meta || {}, unit: unit(), index: state.index, filtered: NARROWING.some(k => f[k]), osmDate: osm ? `${osm[1]}-${osm[2]}-${osm[3]}` : ''};
+  return {meta: state.data.meta || {}, unit: unit(), index: state.index, filtered: NARROWING.some(k => f[k]), osmDate: osm ? `${osm[1]}-${osm[2]}-${osm[3]}` : '', ...visitorsCtx()};
+}
+
+/**
+ * TS-21: the visitors of the province a view stands in — the province filter, or a district's province — from
+ * Administrative Area's shared file, read by its address beside this page. The file is optional: a site without it
+ * (404) does not offer the section and says nothing; another failure is said like any optional file. {trend, trendSource}.
+ */
+function visitorsCtx() {
+  const {mode, id} = state.panel;
+  if (mode !== 'overview' && mode !== 'area') return {};
+  const at = visitorsAt({province: values().province, area: mode === 'area' ? areaById(id) : null});
+  if (!at) return {};
+  const v = state.visitors;
+  if (v.status === 'idle') {
+    state.visitors = {status: 'loading', doc: null};
+    fetchJSON(VISITORS_FILE)
+      .then(doc => { state.visitors = {status: 'ready', doc}; if (state.data) renderPanel(); })
+      .catch(e => {
+        state.visitors = {status: e?.status === 404 ? 'absent' : 'error', doc: null};
+        if (e?.status !== 404) { partial('visitors'); console.warn('Optional dataset unavailable', VISITORS_FILE, e); }
+      });
+    return {};
+  }
+  if (v.status !== 'ready') return {};
+  const nameOf = code => (LANG === 'en' ? provinceByCode(code)?.en : provinceByCode(code)?.th) || code;
+  const html = visitorsBlock(v.doc, at, {lang: LANG, nameOf});
+  return html ? {trend: visitorsSection(html, at), trendSource: visitorsSource(v.doc, {lang: LANG})} : {};
 }
 
 /** Rows for the province frames: current filters WITHOUT the province filter, so every frame keeps its own count. */
@@ -2027,6 +2058,7 @@ function wireEvents() {
  * address. The words live here, by file: [Thai name, Thai effect, English name, English effect].
  */
 const PARTIAL = {
+  'visitors': ['ผู้เยี่ยมเยือนรายเดือน (จาก Administrative Area)', 'จังหวัดและเขต/อำเภอไม่แสดงผู้เยี่ยมเยือนรายเดือน ส่วนอื่นของหน้ายังครบ', 'Monthly visitors (from Administrative Area)', 'Provinces and districts show no monthly visitors; the rest of the page is complete'],
   'data/provinces.geojson': ['กรอบจังหวัด', 'แผนที่ไม่แสดงขอบจังหวัด', 'Province outlines', 'The map shows no province outlines'],
   'frames': ['เส้นขอบเขต/อำเภอ', 'บางจังหวัดไม่แสดงเส้นขอบเขต/อำเภอบนแผนที่', 'District outlines', 'Some provinces show no district outlines on the map'],
   'units': ['รูปอาคารของ CityMETER', 'อาคารบางจังหวัดแสดงจากแผนที่ฐานแทนชุดอาคารของ CityMETER', 'CityMETER building shapes', 'Buildings in some provinces come from the basemap instead of the CityMETER set'],

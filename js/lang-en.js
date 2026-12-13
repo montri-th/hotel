@@ -34,6 +34,8 @@ const count = (one, many) => (el, t) => t.plural(el.previousElementSibling?.text
 
 export default {
   exact: {
+    // TS-21: the visitors section (Administrative Area's shared file)
+    'คน-ครั้งต่อเดือน': 'visits a month',
     // Page and header
     'ห้องพักกระจุกอยู่ตรงไหน และใกล้รถไฟฟ้าแค่ไหน': 'Where are hotel rooms concentrated, and how close are they to rail transit?',
     'แผนที่ 3 มิติของที่พักทั่วประเทศ ระดับเขต/อำเภอ': 'a 3D map of places to stay nationwide, by district',
@@ -409,6 +411,8 @@ export default {
     }],
   ],
   patterns: [
+    // TS-21: the visitors section's heading names its province
+    [/^ผู้เยี่ยมเยือน(.+)$/, (m, t) => `Visitors to ${t.name(m[1])}`],
     // Titles: "[page] · CityMETER" — the page part
     [/^ห้องพัก (.+)$/, (m, t) => { const p = t.known(m[1]); return p ? `Rooms in ${p}` : null; }],
     [/^ที่พัก (.+)$/, (m, t) => { const p = t.known(m[1]); return p ? `Properties in ${p}` : null; }],
