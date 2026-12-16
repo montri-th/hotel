@@ -59,6 +59,7 @@ import {createFrameStore, provinceLocator} from './frames.js';
 import {buildOverview, buildAreaProfile, buildHotelDetail, buildBuildingProfile, buildChainProfile, buildStationProfile, stationsOf, listOrder, STATION_RADIUS_M} from './profile-model.js';
 import {renderOverview, renderArea, renderBuilding, renderHotel, renderStation, renderChainCard, renderFilterChips, terrainChipsHTML, subLine, esc, num, pct, words, meters, priceText, visitorsSection} from './panel.js';
 import {VISITORS_FILE, visitorsAt, visitorsBlock, visitorsSource} from './trend-view.js';
+import {contextSection, contextFile, contextDoc, validContext, viewFor} from './context-trends.js';
 import {LANG} from './shell/i18n.js';
 import {installStationLayer} from './stations.js';
 import {joinBuildings, nearestBuilding, buildingsAtPoints} from './shell/building-join.js';
@@ -90,6 +91,8 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobilePortrait = () => matchMedia('(max-width: 760px) and (orientation: portrait)').matches;
 
 const state = {
+  // Area trends are loaded once per relative file, as each view is shown.
+  context: {docs: new Map(), loading: new Set(), failed: new Set(), view: '', chip: ''},
   data: null, index: null, provincesGeo: null, frames: null,
   // TS-21: Administrative Area's shared visitors file, read once when a province or a district first shows.
   visitors: {status: 'idle', doc: null},
@@ -396,9 +399,45 @@ function explicitInsight() {
   return {...state.insight, areas, areaIds: areas.map(a => a.id), count: state.rows.length, value: areas.reduce((s, a) => s + a.value, 0)};
 }
 
+function contextName(at) {
+  if (at === 'TH') return LANG === 'en' ? 'Thailand' : 'ประเทศไทย';
+  const [code, , district] = at.split('/');
+  if (district) {
+    const area = areaById(district);
+    return (LANG === 'en' ? area?.nameEn : area && `${areaWord(code)}${area.name}`) || district;
+  }
+  const province = provinceByCode(code);
+  return (LANG === 'en' ? province?.en : province?.th) || code;
+}
+
+function contextHTML(at) {
+  const c = state.context;
+  const selected = viewFor(at, c.view);
+  loadContext(selected.id, contextFile(selected.id, at));
+  return contextSection(c.docs, at, {
+    view: c.view, chip: c.chip, nameOf: contextName, lang: LANG, pending: c.loading, failed: c.failed,
+    heading: title => `<div class="section-heading"><h3>${esc(title)}</h3></div>`,
+  });
+}
+
+function loadContext(view, file) {
+  const c = state.context;
+  if (c.docs.has(file) || c.loading.has(file) || c.failed.has(file)) return;
+  c.loading.add(file);
+  fetchJSON(file, {timeout: 90000})
+    .then(json => {
+      const doc = contextDoc(view, json);
+      if (!validContext(view, doc)) throw new Error(`Invalid trend file ${file}`);
+      c.docs.set(file, doc);
+    })
+    .catch(error => { c.failed.add(file); if (error.status !== 404) console.warn('Area trend unavailable', error); })
+    .finally(() => { c.loading.delete(file); if (state.data) renderPanel(); });
+}
+
 function renderPanel(summary = summarize(state.rows)) {
   const view = $('panel-view');
   const {mode, id} = state.panel;
+  const focusedContext = document.activeElement?.closest('#ctx-trend [data-context-view], #ctx-trend [data-trend-chip]');
   renderCrumbs();
   const groups = state.data.groups, ctx = panelCtx(), metric = state.metric;
   let html = '';
@@ -418,7 +457,18 @@ function renderPanel(summary = summarize(state.rows)) {
   } else {
     $('map-aha').hidden = true;
   }
+  if (mode === 'overview') html += contextHTML(values().province || 'TH');
+  if (mode === 'area') {
+    const area = areaById(id);
+    if (area) html += contextHTML(`${area.province}/D/${area.id}`);
+  }
   view.innerHTML = html;
+  // The panel is rebuilt when an optional file arrives. Keep the active trend control focused.
+  if (focusedContext) {
+    const {contextView, trendChip} = focusedContext.dataset;
+    const selector = contextView ? `[data-context-view="${CSS.escape(contextView)}"]` : `[data-trend-chip="${CSS.escape(trendChip)}"]`;
+    view.querySelector(`#ctx-trend ${selector}`)?.focus({preventScroll: true});
+  }
   view.dataset.mode = mode;
   if (mode === 'hotel') fillTerrain(rowById(id));
   $('panel').dataset.mode = mode;
@@ -1014,6 +1064,19 @@ function syncMetricSwitch() {
 }
 
 function onPanelAction(event) {
+  const contextControl = event.target.closest('#ctx-trend [data-context-view], #ctx-trend [data-trend-chip]');
+  if (contextControl) {
+    const {contextView, trendChip} = contextControl.dataset;
+    if (contextView) {
+      state.context.view = contextView;
+      state.context.chip = '';
+    } else {
+      state.context.chip = trendChip;
+    }
+    contextControl.focus({preventScroll: true});
+    renderPanel();
+    return;
+  }
   const target = event.target.closest('[data-action]');
   if (!target) return;
   const {action, id, value} = target.dataset;
