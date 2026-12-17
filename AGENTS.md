@@ -104,4 +104,4 @@ Release 0.3.10 (2026-11-08) follows the owner's “เทียบอัตโ�
 - Kept as it was: the 3D first paint, the breadcrumb levels and the camera. The review proposed a plan view for area pages; the owner chose 3D (2026-11-08 20:38, “keep 3d”), so “Aha first, in 3D” above stands. Other demos decide their first camera one by one as they move onto the shell.
 - Release 0.8.3 (2026-12-17) adds “พื้นที่นี้เปลี่ยนไปอย่างไร” to the country, province and district panels. Read shared files beside this demo through `js/context-trends.js` and keep district population distinct from provincial context (DATA_METHOD.md §6b).
 
-- Since release 0.8.4 (2026-12-17, tag `20261217-r2`), `js/context-trends.js` matches the other seven demos byte for byte and takes optional views; this demo keeps its existing switch and charts.
+- Since release 0.8.4 (2026-12-17, tag `20261217-r3`), `js/context-trends.js` matches the other seven demos byte for byte and takes optional views; this demo keeps its existing switch and charts.
