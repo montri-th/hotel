@@ -12,7 +12,8 @@ const hotels = JSON.parse(readFileSync(join(ROOT, 'data/hotels.json'), 'utf8'));
 
 test('brand logos: every file exists with its SHA-256, a display size, a public https source page or a recorded note', () => {
   const brands = new Set(hotels.brands.map(b => b.id));
-  assert.ok(reg.logos.length > 50);
+  assert.equal(reg.logos.length, brands.size, 'every brand of the release has its mark');
+  assert.deepEqual([reg.meta.count, reg.meta.withoutLogo], [reg.logos.length, []]);
   for (const l of reg.logos) {
     assert.ok(brands.has(l.brand), `${l.brand} is a brand of this release`);
     const bytes = readFileSync(join(ROOT, l.file));

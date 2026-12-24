@@ -13,6 +13,12 @@ external references, or when an artwork has no source page (an official page ser
 Scope: the brands this release shows (data/hotels.json → brands[] with an `identity` of the library). A brand whose
 identity has no accepted artwork (the library lists them as not found) has no logo and shows its name only.
 
+Later rounds (one or a few brands, no library package):
+  python3 -I scripts/build-logos.py --add <rows of 48_LOGO_LIBRARY as CSV> --files <folder of their files> \
+                                    --data data/hotels.json --out <repo root> [--check]
+  Every row names its file (web_asset_path), SHA-256, surface, source page and day; the same rules make the record and
+  the other brands' records and files stay as they are.
+
 Output, per brand (hotels.json brand id): one display file named by the brand id.
   - SVG: the original bytes (an SVG namespace is added when an inline-extracted file lacks one; drawing unchanged);
   - raster ≤ 512 px and ≤ 64 KB: the original bytes;
@@ -50,13 +56,148 @@ def source_tier_ok(x):
     return x.get('source_tier') == 'official'
 
 
+class Problem(Exception):
+    pass
+
+
+def display(raw, mime, x):
+    """(bytes, mime, width, height, transformations) of the display file."""
+    h = sha(raw)
+    transformations = []
+    data_bytes, out_mime, width, height = raw, mime, x.get('width'), x.get('height')
+    if mime == 'image/svg+xml':
+        if SVG_RISK.search(raw):
+            raise Problem('SVG carries script, handlers, foreignObject or external references')
+        head = raw[:800].decode('utf-8', 'replace')
+        if re.search(r'<svg\b', head) and 'xmlns="http://www.w3.org/2000/svg"' not in head:
+            data_bytes = re.sub(rb'<svg\b', b'<svg xmlns="http://www.w3.org/2000/svg"', raw, count=1)
+            transformations.append({'operation': 'add_svg_namespace', 'source_sha256': h,
+                                    'reason': 'inline-extracted SVG lacks xmlns; added so the file renders as an image. Paths, colours and viewBox unchanged.'})
+        return data_bytes, out_mime, width, height, transformations
+    im = Image.open(io.BytesIO(raw)); im.load()
+    width, height = im.size
+    alpha = im.mode in ('RGBA', 'LA', 'PA') or (im.mode == 'P' and 'transparency' in im.info)
+    trim = None
+    if alpha:
+        box = im.convert('RGBA').getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
+        if box:
+            bw, bh = box[2] - box[0], box[3] - box[1]
+            if bw * bh < 0.6 * im.size[0] * im.size[1]:
+                pad = max(2, round(0.06 * max(bw, bh)))
+                trim = (max(0, box[0] - pad), max(0, box[1] - pad), min(im.size[0], box[2] + pad), min(im.size[1], box[3] + pad))
+    if trim or max(width, height) > MAX_EDGE or len(raw) > MAX_BYTES:
+        im = im.convert('RGBA' if alpha else 'RGB')
+        if trim:
+            im = im.crop(trim)
+            transformations.append({'operation': 'trim_transparent_margin', 'source_sha256': h, 'source_size': [width, height], 'kept_box': list(trim),
+                                    'rule': 'alpha bounding box (alpha > 8) + 6 % of its long side; transparent pixels only, artwork unchanged'})
+        scale = min(1.0, TARGET_EDGE / max(im.size))
+        size = (max(1, round(im.size[0] * scale)), max(1, round(im.size[1] * scale)))
+        if size != im.size:
+            im = im.resize(size, Image.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, 'WEBP', lossless=alpha, quality=100 if alpha else 90, method=6)
+        data_bytes, out_mime = buf.getvalue(), 'image/webp'
+        transformations.append({'operation': 'display_downscale' if size != (width, height) else 'display_encode', 'source_sha256': h, 'source_size': [width, height],
+                                'output_size': list(im.size), 'method': f'Pillow LANCZOS to at most {TARGET_EDGE} px longest side; WebP ' + ('lossless' if alpha else 'quality 90'),
+                                'colour_and_geometry': 'unchanged (uniform scale only)'})
+        width, height = im.size
+    return data_bytes, out_mime, width, height, transformations
+
+
+def record(b, raw, mime, x, role, checked, source_page, asset_url, source_note, shown):
+    data_bytes, out_mime, width, height, transformations = shown
+    surface = x.get('recommended_surface', 'light')
+    if surface not in SURFACE:
+        raise Problem(f'unknown surface {surface}')
+    name = f"{b['id'].lower()}.{MIME_EXT[out_mime]}"
+    return name, {
+        'brand': b['id'], 'name': b['name'], 'file': f'assets/brand-logos/{name}', 'mime': out_mime, 'bytes': len(data_bytes), 'sha256': sha(data_bytes),
+        'width': round(width) if width else None, 'height': round(height) if height else None,
+        'original': {'sha256': sha(raw), 'mime': mime, 'bytes': len(raw), 'width': x.get('width'), 'height': x.get('height')},
+        'surface': SURFACE_KEY[surface], 'backing': SURFACE[surface], 'opaque': x.get('background') in OPAQUE,
+        'role': role or 'brand_primary', 'tier': x.get('source_tier', ''), 'sourcePage': source_page, 'assetURL': asset_url,
+        **({'sourceNote': source_note} if source_note else {}),
+        'checkedOn': checked, 'rights': (x.get('rights') or {}).get('notice', '') if isinstance(x.get('rights'), dict) else str(x.get('rights') or ''),
+        'transformations': transformations,
+    }
+
+
+def write_registry(out, meta, records):
+    meta['sha256'] = sha(json.dumps(records, ensure_ascii=False, sort_keys=True).encode())
+    return json.dumps({'meta': meta, 'logos': records}, ensure_ascii=False, separators=(',', ':'))
+
+
+def iso(d):
+    d = (d or '').strip()
+    m = re.fullmatch(r'(\d{4}-\d{2}-\d{2}).*', d)
+    if m:
+        return m[1]
+    m = re.fullmatch(r'(\d{1,2})/(\d{1,2})/(\d{4})', d)
+    return f'{int(m[3]):04d}-{int(m[1]):02d}-{int(m[2]):02d}' if m else ''
+
+
+def add(a):
+    """Adds or replaces the marks of the rows' brands; everything else in the registry stays byte for byte."""
+    path = os.path.join(a.out, 'data', 'brand-logos.json')
+    before = open(path, encoding='utf-8').read()
+    reg = json.loads(before)
+    brands = {b['id']: b for b in json.load(open(a.data, encoding='utf-8'))['brands']}
+    records = {r['brand']: r for r in reg['logos']}
+    rights = next(r['rights'] for r in reg['logos'] if r['rights'])
+    files, days, problems = {}, [], []
+    for r in csv.DictReader(open(a.add, encoding='utf-8-sig')):
+        bid = r['existing_brand_ids'].strip()
+        try:
+            if bid not in brands:
+                raise Problem('not a brand of this release')
+            raw = open(os.path.join(a.files, os.path.basename(r['web_asset_path'])), 'rb').read()
+            if sha(raw) != r['sha256'].strip().lower():
+                raise Problem('SHA-256 differs from the row')
+            mime = next((m for m, e in MIME_EXT.items() if e == r['format'].strip().lower().replace('jpeg', 'jpg')), '')
+            page, day = public_url(r['source_page_url']), iso(r['checked_on'])
+            if not mime or not page or not day:
+                raise Problem('no public page, day or known format')
+            # the file's own size: a row can state the size of the page the mark was taken from
+            w, h = (float(r['width_px']), float(r['height_px'])) if mime == 'image/svg+xml' else Image.open(io.BytesIO(raw)).size
+            x = {'width': w, 'height': h, 'recommended_surface': r['recommended_surface'].strip(), 'source_tier': 'official', 'rights': rights}
+            shown = display(raw, mime, x)
+            name, records[bid] = record(brands[bid], raw, mime, x, r['logo_role'], day, page, public_url(r['source_asset_url']), '', shown)
+            files[name] = shown[0]
+            days.append(day)
+        except Problem as e:
+            problems.append(f'{bid}: {e}')
+    if problems:
+        sys.exit('logo registry not changed:\n  ' + '\n  '.join(problems))
+    rows = sorted(records.values(), key=lambda r: r['brand'])
+    meta = {**reg['meta'], 'asOf': max([reg['meta']['asOf'], *days]), 'count': len(rows), 'brands': len(brands),
+            'withoutLogo': [w for w in reg['meta']['withoutLogo'] if w[0] not in records], 'sha256': ''}
+    text = write_registry(a.out, meta, rows)
+    out_dir = os.path.join(a.out, 'assets', 'brand-logos')
+    if a.check:
+        same = text == before and all(open(os.path.join(out_dir, n), 'rb').read() == b for n, b in files.items())
+        print('same bytes' if same else 'DIFFERENT')
+        sys.exit(0 if same else 1)
+    for n, b in files.items():
+        open(os.path.join(out_dir, n), 'wb').write(b)
+    open(path, 'w', encoding='utf-8').write(text)
+    print(f'brand logos: {len(rows)} of {len(brands)} brands; written {len(files)}: {sorted(files)}; without {len(meta["withoutLogo"])}')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--package', required=True)
-    ap.add_argument('--tab', required=True, help='48_LOGO_LIBRARY.csv')
+    ap.add_argument('--package')
+    ap.add_argument('--tab', help='48_LOGO_LIBRARY.csv')
+    ap.add_argument('--add', help='rows of 48_LOGO_LIBRARY for a later round')
+    ap.add_argument('--files', help='folder of the files the rows name')
+    ap.add_argument('--check', action='store_true')
     ap.add_argument('--data', required=True, help='data/hotels.json (brands with identity)')
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
+    if a.add:
+        return add(a)
+    if not a.package or not a.tab:
+        ap.error('--package and --tab, or --add and --files')
 
     man = json.load(open(os.path.join(a.package, 'manifest.json'), encoding='utf-8'))
     assets = {x['asset_id']: x for x in man['assets']}
@@ -98,60 +239,13 @@ def main():
                 source_note = 'official page served over plain http — recorded in the library, not linked from the site'
             else:
                 problems.append(f"{b['id']}: no public source page"); continue
-        transformations = []
-        data_bytes, out_mime, width, height = raw, mime, x.get('width'), x.get('height')
-        if mime == 'image/svg+xml':
-            if SVG_RISK.search(raw):
-                problems.append(f"{b['id']}: SVG carries script, handlers, foreignObject or external references"); continue
-            head = raw[:800].decode('utf-8', 'replace')
-            if re.search(r'<svg\b', head) and 'xmlns="http://www.w3.org/2000/svg"' not in head:
-                data_bytes = re.sub(rb'<svg\b', b'<svg xmlns="http://www.w3.org/2000/svg"', raw, count=1)
-                transformations.append({'operation': 'add_svg_namespace', 'source_sha256': h,
-                                        'reason': 'inline-extracted SVG lacks xmlns; added so the file renders as an image. Paths, colours and viewBox unchanged.'})
-        else:
-            im = Image.open(io.BytesIO(raw)); im.load()
-            width, height = im.size
-            alpha = im.mode in ('RGBA', 'LA', 'PA') or (im.mode == 'P' and 'transparency' in im.info)
-            trim = None
-            if alpha:
-                box = im.convert('RGBA').getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
-                if box:
-                    bw, bh = box[2] - box[0], box[3] - box[1]
-                    if bw * bh < 0.6 * im.size[0] * im.size[1]:
-                        pad = max(2, round(0.06 * max(bw, bh)))
-                        trim = (max(0, box[0] - pad), max(0, box[1] - pad), min(im.size[0], box[2] + pad), min(im.size[1], box[3] + pad))
-            if trim or max(width, height) > MAX_EDGE or len(raw) > MAX_BYTES:
-                im = im.convert('RGBA' if alpha else 'RGB')
-                if trim:
-                    im = im.crop(trim)
-                    transformations.append({'operation': 'trim_transparent_margin', 'source_sha256': h, 'source_size': [width, height], 'kept_box': list(trim),
-                                            'rule': 'alpha bounding box (alpha > 8) + 6 % of its long side; transparent pixels only, artwork unchanged'})
-                scale = min(1.0, TARGET_EDGE / max(im.size))
-                size = (max(1, round(im.size[0] * scale)), max(1, round(im.size[1] * scale)))
-                if size != im.size:
-                    im = im.resize(size, Image.LANCZOS)
-                buf = io.BytesIO()
-                im.save(buf, 'WEBP', lossless=alpha, quality=100 if alpha else 90, method=6)
-                data_bytes, out_mime = buf.getvalue(), 'image/webp'
-                transformations.append({'operation': 'display_downscale' if size != (width, height) else 'display_encode', 'source_sha256': h, 'source_size': [width, height],
-                                        'output_size': list(im.size), 'method': f'Pillow LANCZOS to at most {TARGET_EDGE} px longest side; WebP ' + ('lossless' if alpha else 'quality 90'),
-                                        'colour_and_geometry': 'unchanged (uniform scale only)'})
-                width, height = im.size
-        name = f"{b['id'].lower()}.{MIME_EXT[out_mime]}"
-        open(os.path.join(out_dir, name), 'wb').write(data_bytes)
-        surface = x.get('recommended_surface', 'light')
-        if surface not in SURFACE:
-            problems.append(f"{b['id']}: unknown surface {surface}"); continue
-        records.append({
-            'brand': b['id'], 'name': b['name'], 'file': f'assets/brand-logos/{name}', 'mime': out_mime, 'bytes': len(data_bytes), 'sha256': sha(data_bytes),
-            'width': round(width) if width else None, 'height': round(height) if height else None,
-            'original': {'sha256': h, 'mime': mime, 'bytes': len(raw), 'width': x.get('width'), 'height': x.get('height')},
-            'surface': SURFACE_KEY[surface], 'backing': SURFACE[surface], 'opaque': x.get('background') in OPAQUE,
-            'role': m.get('logo_role') or 'brand_primary', 'tier': x.get('source_tier', ''), 'sourcePage': source_page, 'assetURL': asset_url,
-            **({'sourceNote': source_note} if source_note else {}),
-            'checkedOn': man.get('checked_on', ''), 'rights': (x.get('rights') or {}).get('notice', '') if isinstance(x.get('rights'), dict) else str(x.get('rights') or ''),
-            'transformations': transformations,
-        })
+        try:
+            shown = display(raw, mime, x)
+            name, rec = record(b, raw, mime, x, m.get('logo_role'), man.get('checked_on', ''), source_page, asset_url, source_note, shown)
+        except Problem as e:
+            problems.append(f"{b['id']}: {e}"); continue
+        open(os.path.join(out_dir, name), 'wb').write(shown[0])
+        records.append(rec)
     if problems:
         sys.exit('logo registry not built:\n  ' + '\n  '.join(problems))
     records.sort(key=lambda r: r['brand'])
@@ -166,10 +260,9 @@ def main():
         'rights': 'เครื่องหมายเป็นของเจ้าของแต่ละราย การแสดงเพื่อระบุแบรนด์ในเดโมนี้ไม่ใช่การรับรองหรือใบอนุญาตเครื่องหมายการค้า',
         'sha256': '',
     }
-    meta['sha256'] = sha(json.dumps(records, ensure_ascii=False, sort_keys=True).encode())
     os.makedirs(os.path.join(a.out, 'data'), exist_ok=True)
     with open(os.path.join(a.out, 'data', 'brand-logos.json'), 'w', encoding='utf-8') as fh:
-        json.dump({'meta': meta, 'logos': records}, fh, ensure_ascii=False, separators=(',', ':'))
+        fh.write(write_registry(a.out, meta, records))
     total = sum(r['bytes'] for r in records)
     print(f'brand logos: {len(records)} of {len(data["brands"])} brands, {total / 1024:.0f} KB; without {len(without)}: {without}')
 

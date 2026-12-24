@@ -8,6 +8,11 @@ areas checked with their layout), 0c 0.3.6 (three Karon resorts from parcels), 0
 2026-11-08 (Asia/Bangkok). The commit that adds this file changes documentation only; the final live attestation of the
 published commit is recorded in `RELEASE_RECEIPT.json` of the handoff bundle (it cannot live in the commit it attests).
 
+## 0.8.9 — 25 ธ.ค. 2569
+
+- Five marks added (107 → 112 of 112 brands), each from the owner's own site or brand document: Eastin Grand, Kacha, LiT Bangkok, Novotel Living, Prince Palace. Every file equals its `48_LOGO_LIBRARY` row; `--check` rebuilds the same bytes; each was looked at on both plates, and two rows of the library had named the plate the mark cannot be read on (corrected there). The 107 earlier records and files are unchanged.
+- Not verified before publication: the live page.
+
 ## 0. Release 0.3.10 — review rules and the automatic comparison
 
 Owner 2026-11-08 09:45 “เทียบอัตโนมัติ และ พี่ทำกฎอัตโนมัติเลย / อันไหนพี่มั่นใจน้อยค่อยทำรายการมาให้ผมดู มารีวิวหลังจากที่ขึ้นเวบเสร็จแล้ว”.
