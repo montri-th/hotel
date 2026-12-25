@@ -34,6 +34,8 @@ const count = (one, many) => (el, t) => t.plural(el.previousElementSibling?.text
 
 export default {
   exact: {
+    'อาคาร:': 'Buildings:',
+    '| อาคาร:': '| Buildings:',
     // TS-21: the visitors section (Administrative Area's shared file)
     'คน-ครั้งต่อเดือน': 'visits a month',
     // Page and header
