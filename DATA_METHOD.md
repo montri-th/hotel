@@ -201,6 +201,17 @@ range choices, table, and source and retrieval date.
   view has no moves chart. Employment is a Labour Force Survey estimate averaged over four quarters where all four are available.
 - Missing values do not count as zero. A view with no data for the selected area offers no chart for that area.
 
+## 6s. Subdistricts (แขวง/ตำบล)
+
+A district opens into its subdistricts: `at=BKK/S/103902`. The codes, the names and the outlines are those CityMETER · Administrative Area publishes (`../administrativearea/data/subdistricts/<CODE>.json`, format `citymeter-subdistricts/1`), read by relative URL one province at a time and never copied here. They are frames for navigation and counting, not an official boundary certificate.
+
+- **Where a record stands.** A record stands where its own point stands; one whose point lies in another district than the one it is counted in stays with its district. Nothing is placed by the name of a place or by an address, and no record is moved to another district.
+- **This release.** 29,119 of 30,729 records stand in a subdistrict (94.8%). The others: 1,580 have no usable point; 9 lie outside every outline of their province; 21 have a point in another district than the one they are counted in.
+- **The sum.** The subdistricts of a district plus “ไม่ระบุแขวง/ตำบล” are the figure the page shows for the district, in each measure the level opens for (`tests/sublevel.test.js`).
+- **Not known is not zero.** A subdistrict without a record reads as none only when every record of the district has a place; otherwise it is hatched, because one of them may stand there. Records whose value nobody recorded add nothing and are named apart.
+- **Measures.** It opens for both measures, rooms and stays.
+- **Colours and figures.** The page's own scale over the subdistricts of the open district (`js/sublevel.js` gives `buildAreaModel` and the district panel an index of subdistricts). No figure per square kilometre.
+
 ## 7. Colour and categorical rules
 
 - Rooms → Location Intelligence Profile for LDS 0.9.7 `li.supply` (scaleVersion `671112f3…c497`); records → LDS 0.9.7
