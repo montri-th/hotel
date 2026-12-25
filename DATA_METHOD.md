@@ -228,7 +228,8 @@ range choices, table, and source and retrieval date.
   characters; the full name is the accessible name and heads the card. Logos are not drawn in labels: at label size
   they cannot be read (owner 2026-11-01).
 - **Chain logos** (`data/brand-logos.json`, `assets/brand-logos/`, `scripts/build-logos.py`): the research team's
-  chain-brand logo library (`Hotel_Chain_Logos_Web`, checked 2026-11-01) joined by `48_LOGO_LIBRARY`; 107 of 112 brands
+  chain-brand logo library (`Hotel_Chain_Logos_Web`, checked 2026-11-01) joined by `48_LOGO_LIBRARY`, and the five marks its round of 2026-12-25
+  added (`--add`: Eastin Grand, Kacha, LiT Bangkok, Novotel Living, Prince Palace); all 112 brands
   of this release. Every file's SHA-256 matches the library manifest and the tab; SVGs are checked for scripts, handlers
   and external references; rasters above 512 px or 64 KB are scaled uniformly to 384 px (WebP) after a transparent
   margin is trimmed — never recoloured, cropped into the artwork, traced or upscaled. Each logo sits on the library's
