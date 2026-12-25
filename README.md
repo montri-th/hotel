@@ -6,7 +6,7 @@
 - ระบบจริงของ CityMETER: https://landometer.com/v3/citymeter?d=hotel
 - รุ่น 0.8.0 · 13 ธันวาคม 2569 · ชีตวิจัยตรวจแหล่ง 8 พฤศจิกายน 2569 (ตรวจจำนวนห้องซ้ำ 178 แห่ง 1 พ.ย. · ขอบเขตไซต์ที่พัก 463 แห่ง 3, 6 และ 8 พ.ย.) · ขอบเขต production อ่าน 1 พฤศจิกายน 2569
 
-ข้อค้นพบแรก (snapshot ปัจจุบัน ไม่กรอง): **35% ของห้องพักกรุงเทพมหานคร (53,516 จาก 153,200 ห้อง) อยู่ใน 3 เขต — คลองเตย วัฒนา ราชเทวี** · ใกล้รถไฟฟ้า ≤ 500 ม.: 3 เขตนี้ 67% (25,768/38,690 ห้อง) เขตอื่น 42% (32,732/77,957) · อันดับ 1 นอกกรุงเทพฯ คือบางละมุง ชลบุรี 62,561 ห้อง
+ข้อค้นพบแรก (snapshot ปัจจุบัน ไม่กรอง): **34% ของห้องพักกรุงเทพมหานคร (51,979 จาก 151,208 ห้อง) อยู่ใน 3 เขต — คลองเตย วัฒนา ราชเทวี** · ใกล้รถไฟฟ้า ≤ 500 ม.: 3 เขตนี้ 68% (31,725/46,781 ห้อง) เขตอื่น 45% (41,596/93,424) · อันดับ 1 นอกกรุงเทพฯ คือบางละมุง ชลบุรี 62,561 ห้อง
 
 > ชุดข้อมูล CityMETER Hotel จาก Hotel V3 · ทะเบียน ททท. · เว็บทางการ · ตรวจ 8 พ.ย. 2569 · ขอบเขต เขต/อำเภอของ CityMETER ทั่วประเทศ · วิธีนับ: `DATA_METHOD.md`
 
@@ -43,7 +43,7 @@ npm test    # unit tests บนข้อมูลจริง (node --test)
 
 ## ข้อมูล
 
-- `data/hotels.json` — 30,729 รายการที่พักจากชีตวิจัย (ไม่เผยแพร่ชีตหรือไฟล์ export) — `scripts/build-data.py`
+- `data/hotels.json` — 30,703 รายการที่พักจากชีตวิจัย หลังทบทวนพิกัดและแถวที่นับซ้ำ (`scripts/point-review.json` · DATA_METHOD §4a) (ไม่เผยแพร่ชีตหรือไฟล์ export) — `scripts/build-data.py`
 - `data/area-index.json`, `data/frames/{CODE}.json`, `data/provinces.geojson` — เขต/อำเภอและจังหวัดของ CityMETER production — `scripts/build-boundaries.py`
 - `data/boundary-receipts.json` — ใบรับของทุก response จาก production base info
 - `data/building-units/index.json`, `data/building-units/{CODE}.json` — แหล่งอาคารราย อปท./เขต ตามเกณฑ์ 15% พร้อมจำนวนที่ใช้ตัดสิน — `scripts/build-building-units.py`

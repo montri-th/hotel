@@ -45,7 +45,8 @@ and property pages, and provincial lists published on data.go.th.
 census of operating hotels (`operation_status = operation_not_revalidated` for 30,525 rows,
 `official_listing_not_field_verified` for 205). Nothing is merged, split or moved. The alias row of `37_IDENTITY_ALIASES`
 (an earlier record of the same current property, `accepted_same_current_post2024_property`) is kept out of every figure
-(`meta.aliases`), as the sheet's own rule says. **30,729 rows** remain.
+(`meta.aliases`), as the sheet's own rule says. 30,729 rows remained; the point review of §4a takes out 26 more, so
+**30,703 rows** remain.
 
 | Measure | Definition | Words on screen | Colour family |
 |---|---|---|---|
@@ -55,7 +56,7 @@ census of operating hotels (`operation_status = operation_not_revalidated` for 3
 A record with unknown rooms (blank `rooms_selected`, **79 rows** after the research team's room re-check of 1 Nov 2026 —
 `47_ROOM_RESOLUTION`, 258 tasks, 178 written back; raw zeros the sheet left unselected stay unknown) adds nothing to a room total and is counted apart (“ไม่ทราบจำนวนห้อง”) — never as 0 rooms. A district whose
 records all have unknown rooms is `no_data` under the rooms measure (hatch), never a measured 0. Known rooms:
-**1,033,157 rooms in 30,650 records**.
+**1,029,493 rooms in 30,625 records** (1,033,157 in 30,650 before the rows of §4a that count twice or no longer).
 
 No ratio to area or population is drawn. Recorded rooms per km² or per person would read as a density or a market
 measure the data does not support.
@@ -121,9 +122,29 @@ other 68 are measured zeros of this dataset (EVID-05: every district is in the r
 ## 4. Points
 
 The sheet's selected point (`latitude`/`longitude`) with its role (`coordinate_status` → `cols.coord`, four values in
-`vocab.coord`): 29,149 rows. Points outside Thailand's box are dropped (none in this export). Rows the sheet holds or
+`vocab.coord`): 29,149 rows; §4a adds 385. Points outside Thailand's box are dropped (none in this export). Rows the sheet holds or
 quarantines (`held_identity_location_conflict`, `known_wrong_selected_point_quarantined_owner_point_pending`) carry no
 selected point and are not drawn. A row without a point is still counted in its district.
+
+## 4a. Points and rows reviewed on 26 Dec 2026 (0.8.16)
+
+`scripts/point-review.json` names every row the review touches and why; `scripts/apply-points.py` applies it to the
+released file and measures the nearest station and shopping place as §5 does, from the same two pinned files.
+
+- **385 records of the accommodation register gained a point** (56,048 rooms). 380 come from OpenStreetMap
+  (© OpenStreetMap contributors, ODbL 1.0; the Thailand extract dated 24 Dec 2026), 3 from the page the stay publishes
+  itself, and 2 from the point the stay publishes as the research register already held it (Shangri-La, Royal Orchid
+  Sheraton). 257 were found by rule: the map names one place to stay so in the district the register gives; a name that
+  stands in four places or more needs the full name or the same number of rooms. 123 were read one by one: the same place under another
+  spelling, in the other language, or under the brand it carries now. The panel says whose point it is.
+- **26 rows no longer count** (3,664 rooms): 11 that the register itself marks “ข้อมูลซ้ำ”, 6 that it marks “ปิด”, and 9
+  second rows of a place another row already counts (for example the Imperial Queen's Park, 1,251 rooms, which is now
+  the Bangkok Marriott Marquis Queen's Park). They are named in `meta.aliases` with the reason.
+- **What stays open.** 1,169 records have no point. A place whose name the map does not hold, or holds more than once
+  in the district, stays without one; no point is taken from a district centre or an address. The names on the map
+  grow with time: the next round reads the map file again.
+- Four large hotels stand in the district beside the one the register names (Ambassador, Amari Watergate, JW Marriott,
+  Holiday Inn Sukhumvit). They stay counted where the register puts them, as §3 says.
 
 ## 5. Context from the same registry (straight lines, build time)
 
@@ -151,13 +172,13 @@ walking route, a travel time or a catchment.
   placed at district level; up to three of its districts with the most of it, never cutting through a tie and never
   every district that holds the measure (a province with N ≤ 3 such districts shows its top N − 1); share =
   Σ focus ÷ the province's whole total in the selection (`homeValue`: placed rows and rows placed only at province
-  level; since 0.3.1, so the sentence reads “35% ของห้องพักกรุงเทพมหานคร” without a qualifier). The district panel's
+  level; since 0.3.1, so the sentence reads “34% ของห้องพักกรุงเทพมหานคร” without a qualifier). The district panel's
   share of its province uses the same denominator. Rail comparison: share of the measure within 500 m of an operating station
   among the focus rows with a point vs the rest of the province's placed rows with a point. Outside finding: the
   district(s) with the most of the measure outside that province.
-  Snapshot (rooms): Bangkok · คลองเตย 20,679 · วัฒนา 17,774 · ราชเทวี 15,063 = 53,516 / 153,200 (35%; placed
-  total 152,864 + 336 rooms placed only at province level); rail 67%
-  (25,768/38,690) vs 42% (32,732/77,957); outside: บางละมุง ชลบุรี 62,561. Snapshot (records): Phuket · เมืองภูเก็ต
+  Snapshot (rooms): Bangkok · คลองเตย 19,428 · วัฒนา 17,774 · ราชเทวี 14,777 = 51,979 / 151,208 (34%; placed
+  total 150,872 + 336 rooms placed only at province level); rail 68%
+  (31,725/46,781) vs 45% (41,596/93,424); outside: บางละมุง ชลบุรี 62,561. Snapshot (records): Phuket · เมืองภูเก็ต
   1,024 · กะทู้ 862 = 1,886 / 2,223 (85%).
 - **Station panel** (`buildStationProfile`): rows with a point within 500 m of the station's reference point (a row near
   two stations is listed at both). **Station ranking** (`stationsOf`): each row counted once, at its nearest operating
@@ -206,7 +227,7 @@ range choices, table, and source and retrieval date.
 A district opens into its subdistricts: `at=BKK/S/103902`. The codes, the names and the outlines are those CityMETER · Administrative Area publishes (`../administrativearea/data/subdistricts/<CODE>.json`, format `citymeter-subdistricts/1`), read by relative URL one province at a time and never copied here. They are frames for navigation and counting, not an official boundary certificate.
 
 - **Where a record stands.** A record stands where its own point stands; one whose point lies in another district than the one it is counted in stays with its district. Nothing is placed by the name of a place or by an address, and no record is moved to another district.
-- **This release.** 29,119 of 30,729 records stand in a subdistrict (94.8%). The others: 1,580 have no usable point; 9 lie outside every outline of their province; 21 have a point in another district than the one they are counted in.
+- **This release.** 29,499 of 30,703 records stand in a subdistrict (96.1%). The others: 1,169 have no usable point; 9 lie outside every outline of their province; 26 have a point in another district than the one they are counted in.
 - **The sum.** The subdistricts of a district plus “ไม่ระบุแขวง/ตำบล” are the figure the page shows for the district, in each measure the level opens for (`tests/sublevel.test.js`).
 - **Not known is not zero.** A subdistrict without a record reads as none only when every record of the district has a place; otherwise it is hatched, because one of them may stand there. Records whose value nobody recorded add nothing and are named apart.
 - **Measures.** It opens for both measures, rooms and stays.
@@ -479,6 +500,9 @@ python3 -I scripts/build-logos.py --package <Hotel_Chain_Logos_Web> --tab <48_LO
 python3 scripts/build-pictogram-font.py <MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf>
 python3 -I scripts/build-building-units.py --api $BUILD/api --geom <LAO geometry cache> --counts <building counts .json> --out .
 npm test
+# after a rebuild: the review of §4a, with the two files meta.context pins
+python3 -I scripts/apply-points.py --transit <transit>/data/transit.json --shopping <shoppingcenter>/data/venues.json
 ```
 
-Link changes are made in the research sheet itself, then re-exported and rebuilt — never patched in `data/`.
+Link changes are made in the research sheet itself, then re-exported and rebuilt — never patched in `data/`. The points
+and rows of §4a go into the sheet as well; the review file says what the page already shows of them.

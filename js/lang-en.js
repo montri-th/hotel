@@ -343,6 +343,7 @@ export default {
     'จุดจากแหล่งข้อมูล ไม่ระบุความแม่นยำ': 'Point from the data source, accuracy not stated',
     'จุดอ้างอิงจากแหล่ง ยังไม่ใช่ตำแหน่งสำรวจ': 'Reference point from the source, not a surveyed position',
     'จุดจากหน้าทางการของที่พัก ไม่ใช่การสำรวจ': "Point from the property's official page, not a survey",
+    'จุดจากแผนที่ OpenStreetMap ไม่ใช่การสำรวจ': 'Point from OpenStreetMap, not a survey',
     'จุดจากแหล่งพร้อมที่อยู่ทางการ': 'Point from the source with an official address',
     // The site chip (js/panel.js, “ทั้งรีสอร์ท 12 อาคาร”: the word, then the count in its own span)
     'ทั้งรีสอร์ท': 'Whole resort:',

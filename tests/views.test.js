@@ -54,13 +54,13 @@ test('every panel view ends with one provenance line — dataset · source · da
 
 test('first screen (rooms): the Aha with numerator and denominator, the rail comparison as two bars with both bases, the outside finding', () => {
   const o = text(views().overview);
-  assert.ok(o.includes('35% ของห้องพักกรุงเทพมหานคร อยู่ใน 3 เขตนี้'), o.slice(0, 300));
-  assert.ok(o.includes('คลองเตย · วัฒนา · ราชเทวี') && o.includes('53,516 จาก 153,200 ห้อง'), 'the share of the province\'s whole total');
-  assert.ok(o.includes('ใกล้รถไฟฟ้า ≤ 500 ม. 3 เขตนี้ 67% 25,768 จาก 38,690 ห้อง') && o.includes('เขตอื่น 42% 32,732 จาก 77,957 ห้อง'), 'both bases in the accessible text');
+  assert.ok(o.includes('34% ของห้องพักกรุงเทพมหานคร อยู่ใน 3 เขตนี้'), o.slice(0, 300));
+  assert.ok(o.includes('คลองเตย · วัฒนา · ราชเทวี') && o.includes('51,979 จาก 151,208 ห้อง'), 'the share of the province\'s whole total');
+  assert.ok(o.includes('ใกล้รถไฟฟ้า ≤ 500 ม. 3 เขตนี้ 68% 31,725 จาก 46,781 ห้อง') && o.includes('เขตอื่น 45% 41,596 จาก 93,424 ห้อง'), 'both bases in the accessible text');
   assert.ok(o.includes('อันดับ 1 นอกกรุงเทพมหานคร: อำเภอบางละมุง ชลบุรี 62,561 ห้อง · มากกว่าทุกเขตของกรุงเทพมหานคร'));
-  assert.ok(o.includes('สถานีที่มีห้องพักรอบ ๆ มากที่สุด') && o.includes('นานา (สุขุมวิท) 76 แห่ง · 7,709 ห้อง'));
+  assert.ok(o.includes('สถานีที่มีห้องพักรอบ ๆ มากที่สุด') && o.includes('นานา (สุขุมวิท) 81 แห่ง · 10,132 ห้อง'));
   assert.ok(o.includes('มีแบรนด์ 468 แห่ง · 84,469 ห้อง'));
-  assert.ok(o.includes('ไม่ทราบ 79'), 'unknown rooms are their own (hatched) size bar, never a 0-room band');
+  assert.ok(o.includes('ไม่ทราบ 78'), 'unknown rooms are their own (hatched) size bar, never a 0-room band');
   const c = text(views('count').overview);
   assert.ok(c.includes('85% ของที่พักภูเก็ต อยู่ใน 2 อำเภอนี้') && c.includes('1,886 จาก 2,223 แห่ง'));
   assert.ok(!c.includes('ใกล้รถไฟฟ้า ≤ 500 ม.'), 'no rail comparison where nothing is near an operating station');
@@ -70,22 +70,22 @@ test('district, station, chain and hotel panels: ranks, shares, straight-line co
   const v = views();
   const a = text(v.area);
   assert.ok(a.includes('เขตวัฒนา') && a.includes('อันดับ 9 จาก 860 ทั่วประเทศ · 2 จาก 50 ในกรุงเทพมหานคร'), a.slice(0, 240));
-  assert.ok(a.includes('12% ของกรุงเทพมหานคร 17,774 จาก 153,200 ห้องของกรุงเทพมหานคร'), 'the share tile carries numerator and denominator');
-  assert.ok(a.includes('67% ใกล้รถไฟฟ้า 9,692 จาก 14,378 ห้อง'));
+  assert.ok(a.includes('12% ของกรุงเทพมหานคร 17,774 จาก 151,208 ห้องของกรุงเทพมหานคร'), 'the share tile carries numerator and denominator');
+  assert.ok(a.includes('66% ใกล้รถไฟฟ้า 10,346 จาก 15,732 ห้อง'));
   assert.ok(a.includes('มีห้องประชุม 7 แห่ง') && a.includes('ดูทั้งหมด 193 แห่ง'));
   assert.ok(!/ BWH Hotels 0 |The Ascott Limited \/ ASR 0 /.test(a), 'a group whose rooms are unknown never reads 0 rooms');
   const s = text(v.station);
-  assert.ok(s.includes('สถานีอโศก') && s.includes('4,089 ห้อง') && s.includes('48 แห่ง') && s.includes('500 ม. รอบสถานี'));
+  assert.ok(s.includes('สถานีอโศก') && s.includes('5,397 ห้อง') && s.includes('52 แห่ง') && s.includes('500 ม. รอบสถานี'));
   assert.ok(v.station.includes('pic-distance'), 'the straight-line radius carries the distance pictogram');
   const h = text(v.hotel);
   assert.ok(h.includes('378 ห้อง · 300+') && h.includes('Mercure · Accor') && h.includes('สนามกีฬาแห่งชาติ (สีลม) 80 ม.'));
   assert.ok(h.includes('฿1,980–2,500 ที่บันทึก'), 'a recorded price is named as recorded');
   assert.ok(h.includes('ราคาที่บันทึก ต่ำสุด ฿1,980 · สูงสุด ฿2,500 · เฉลี่ย ฿2,240 ต่อคืน · CityMETER Hotel V3 วันที่ราคา ไม่ระบุในแหล่ง'), 'the price date is a provenance field of the source details');
-  assert.ok(h.includes('คู่เทียบ 20 แห่ง โรงแรม 189–756 ห้อง ≤ 2 กม.'), 'the comparison rule as chips');
-  assert.ok(h.includes('ที่พักทุกประเภทรอบ 2 กม. 214 แห่ง · 20,678 ห้อง'));
+  assert.ok(h.includes('คู่เทียบ 34 แห่ง โรงแรม 189–756 ห้อง ≤ 2 กม.'), 'the comparison rule as chips');
+  assert.ok(h.includes('ที่พักทุกประเภทรอบ 2 กม. 229 แห่ง · 26,619 ห้อง'));
   assert.ok(h.includes('อาคารเดียวกัน (งานวิจัย): ร้านค้าปลีกอาหาร 1') && h.includes('Accor อีก 85 แห่ง · 17,760 ห้อง · 14 จังหวัด'));
   const ch = text(v.chain);
-  assert.ok(ch.includes('Accor') && ch.includes('18,138 ห้อง') && ch.includes('27% ใกล้รถไฟฟ้า'));
+  assert.ok(ch.includes('Accor') && ch.includes('18,138 ห้อง') && ch.includes('34% ใกล้รถไฟฟ้า'));
   assert.ok(!/MGallery 0 /.test(ch), 'a brand whose rooms are unknown reads in records');
   assert.equal(summarizeIndustries([['ร้านอาหาร', ''], ['ฟิตเนส', 'Jetts'], ['ร้านอาหาร', '']]), 'ร้านอาหาร 2 · ฟิตเนส 1');
   assert.deepEqual([meters(84), meters(1291), meters(2000)], ['80 ม.', '1.3 กม.', '2 กม.']);
@@ -113,7 +113,7 @@ test('missing stays missing: no point, province only, unknown rooms — each say
   const unknown = data.rows.find(r => !r.rooms);
   assert.ok(text(renderHotel(buildHotelDetail(unknown, {scopeRows: data.rows, allRows: data.rows, index, groups: data.groups}), ctx)).includes('ไม่ทราบจำนวนห้อง'));
   const u = unplacedOf(data.rows);
-  assert.deepEqual([u.noArea, u.noProvince, u.conflict], [35, 0, 0]);
+  assert.deepEqual([u.noArea, u.noProvince, u.conflict], [34, 0, 0]);
   const empty = buildAreaProfile([], '1039', index, data.groups);
   assert.equal(empty.coverageState, 'measured_zero');
   assert.ok(text(renderArea(empty, () => '#000', ctx)).includes('ไม่พบที่พักในเขตวัฒนา'));
