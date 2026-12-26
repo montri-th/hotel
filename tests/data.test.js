@@ -140,7 +140,7 @@ test('current name (owner 2026-11-02 “ทำไม novotel กะรน ใช
   assert.equal(raw.meta.currentNames.rows, shown.length);
   for (const r of shown) {
     assert.ok(r.brand, `${r.id}: only a branded record`);
-    const record = r.recorded.nameEn || r.recorded.name;
+    const record = raw.cols.nameEn[r.index] || r.recorded.name; // as the register spells it: a letter it lost (“M?venpick”) is given back on the screen only
     assert.match(record, /[A-Za-z]/, `${r.id}: the record has a Latin name to compare`);
     assert.ok(![r.brand.name, ...(r.brand.labels || [])].some(l => fold(l).trim().length >= 2 && fold(record).includes(fold(l))), `${r.id}: the record's name carries no label of its brand`);
     assert.notEqual(fold(r.name), fold(record), `${r.id}: the listed name differs`);
@@ -263,4 +263,29 @@ test('site groups (owner 2026-11-03 “พี่เลือกโฉนดใ�
   assert.ok(!/geojson|Polygon|coordinates|โฉนด|ระวาง|เลขที่ดิน|ไร่/.test(site), 'no parcel shape, deed or sheet note');
   assert.ok(Object.values(raw.siteGroups).every(v => v.pts.flat().every(x => !Number.isInteger(x))), 'points only — no integer that could be a deed or parcel number');
   assert.ok(!Object.keys(raw).some(k => /parcel|deed|boundary/i.test(k)));
+});
+
+test('the point review of 2026-12-26: each point names whose it is, a row that counts twice or no longer is out and named', () => {
+  const {raw, data} = load(), review = readJSON('scripts/point-review.json'), byId = new Map(data.rows.map(r => [r.id, r]));
+  assert.equal(raw.meta.pointReview.points.total, review.points.length);
+  for (const p of review.points) {
+    const r = byId.get(p.key);
+    assert.deepEqual([r.latitude, r.longitude], p.to, p.key);
+    assert.match(r.coordRole, ['page', 'register'].includes(p.rule) ? /หน้าทางการของที่พัก/ : /OpenStreetMap/, p.key);
+    if (p.rule !== 'register') assert.match(p.osm || p.source, p.rule === 'page' ? /^https:\/\// : /^(node|way|relation)\/\d+$/, p.key);
+  }
+  const gone = new Map(raw.meta.aliases.map(a => [a.venue, a]));
+  for (const x of review.notCounted) {
+    assert.ok(!byId.has(x.key), `${x.key} no longer counts`);
+    assert.equal(gone.get(x.key).status, x.why);
+    if (x.why === 'same_place') assert.ok(byId.has(x.sameAs), `${x.sameAs} counts the place`);
+    if (x.why === 'register_duplicate') assert.match(x.name, /ซ้ำ/);
+    if (x.why === 'register_closed') assert.match(x.name, /ปิด/);
+  }
+  // no two reviewed points on one map object: one place, one row
+  const objects = review.points.map(p => p.osm).filter(Boolean);
+  assert.equal(new Set(objects).size, objects.length);
+  // the lists that name rows by position still name the rows they meant
+  for (const [i, v] of Object.entries(raw.siteGroups)) assert.ok(v.pts.every(q => Math.abs(q[0] - raw.cols.lon[i]) < .02 && Math.abs(q[1] - raw.cols.lat[i]) < .02), raw.cols.key[i]);
+  for (const i of Object.keys(raw.currentNames)) assert.ok(raw.cols.brand[i] >= 0, raw.cols.key[i]);
 });

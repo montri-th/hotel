@@ -9,7 +9,7 @@
  * One 3D frame: the leading province is the province holding the most of the measure among rows placed at district
  * level; the Aha shows up to three districts of that province with the most of it (one coherent city scene) and
  * their share of the province's whole total in the selection (`homeValue`: placed rows and rows the sources place
- * only at province level — owner 2026-11-01, natural copy: “35% ของห้องพักกรุงเทพมหานคร”) — numerator and
+ * only at province level — owner 2026-11-01, natural copy: “34% ของห้องพักกรุงเทพมหานคร”) — numerator and
  * denominator stated. The focus is never every district
  * that holds the measure (a province with N ≤ 3 such districts shows its top N − 1; “100% in all of them” says
  * nothing). The district with the most of the measure outside that province is the third finding.

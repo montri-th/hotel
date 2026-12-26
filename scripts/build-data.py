@@ -322,6 +322,35 @@ def public_url(u):
     return u
 
 
+def rail_stations(transit):
+    """Stations of CityMETER · Transit a stay is measured to: operating, or a project under construction (with a point)."""
+    lines = {l['id']: l for l in transit['lines']}
+    stations = []
+    for s in transit['stations']:
+        if not (isinstance(s.get('lat'), (int, float)) and isinstance(s.get('lng'), (int, float))):
+            continue
+        if s.get('status') not in ('operating', 'construction'):
+            continue
+        stations.append({'id': s['id'], 'name': s['name'], 'nameEn': s.get('nameEn') or '', 'lat': s['lat'], 'lon': s['lng'], 'status': s['status'],
+                         'lines': [lines[l]['short'] or lines[l]['name'] for l in s.get('lineIds', []) if l in lines],
+                         'lineIds': s.get('lineIds', [])})
+    stations.sort(key=lambda s: s['id'])
+    for i, s in enumerate(stations):
+        s['i'] = i
+    return stations
+
+
+def retail_places(shop):
+    """Countable, located venues of CityMETER Shopping centers in the listed groups, with status supply."""
+    retail = [{'id': v['id'], 'scId': v.get('scId') or '', 'name': v['name'], 'nameEn': v.get('nameEn') or '', 'group': v['group'], 'lat': v['lat'], 'lon': v['lon']}
+              for v in shop['rows'] if v.get('countable') and v.get('located') and v.get('group') in RETAIL_GROUPS and v.get('status') == 'supply'
+              and isinstance(v.get('lat'), (int, float)) and isinstance(v.get('lon'), (int, float))]
+    retail.sort(key=lambda v: v['id'])
+    for i, v in enumerate(retail):
+        v['i'] = i
+    return retail
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--sheet', required=True, help='xlsx export of the research master (its SHA-256 is recorded)')
@@ -377,29 +406,12 @@ def main():
         return head
     transit_path = os.path.join(a.transit, 'data', 'transit.json')
     transit = json.load(open(transit_path, encoding='utf-8'))
-    lines = {l['id']: l for l in transit['lines']}
-    stations = []
-    for s in transit['stations']:
-        if not (isinstance(s.get('lat'), (int, float)) and isinstance(s.get('lng'), (int, float))):
-            continue
-        if s.get('status') not in ('operating', 'construction'):
-            continue
-        stations.append({'id': s['id'], 'name': s['name'], 'nameEn': s.get('nameEn') or '', 'lat': s['lat'], 'lon': s['lng'], 'status': s['status'],
-                         'lines': [lines[l]['short'] or lines[l]['name'] for l in s.get('lineIds', []) if l in lines],
-                         'lineIds': s.get('lineIds', [])})
-    stations.sort(key=lambda s: s['id'])
-    for i, s in enumerate(stations):
-        s['i'] = i
+    stations = rail_stations(transit)
     grid_op = Grid([s for s in stations if s['status'] == 'operating'])
     grid_cx = Grid([s for s in stations if s['status'] == 'construction'])
     shop_path = os.path.join(a.shopping, 'data', 'venues.json')
     shop = json.load(open(shop_path, encoding='utf-8'))
-    retail = [{'id': v['id'], 'scId': v.get('scId') or '', 'name': v['name'], 'nameEn': v.get('nameEn') or '', 'group': v['group'], 'lat': v['lat'], 'lon': v['lon']}
-              for v in shop['rows'] if v.get('countable') and v.get('located') and v.get('group') in RETAIL_GROUPS and v.get('status') == 'supply'
-              and isinstance(v.get('lat'), (int, float)) and isinstance(v.get('lon'), (int, float))]
-    retail.sort(key=lambda v: v['id'])
-    for i, v in enumerate(retail):
-        v['i'] = i
+    retail = retail_places(shop)
     grid_retail = Grid(retail)
 
     # ---------- brands (01_VENUES.brand_name → 17_BRANDS) ----------

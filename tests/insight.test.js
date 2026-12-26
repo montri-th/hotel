@@ -13,13 +13,13 @@ test('first Aha (snapshot fixture, rooms): the three เขต with the most rec
   const a = summarizeAreaInsight(data.rows, index);
   assert.equal(a.metric, 'rooms');
   assert.equal(a.home, 'BKK');
-  assert.deepEqual(a.areas.map(x => [x.id, x.name, x.value]), [['1033', 'คลองเตย', 20679], ['1039', 'วัฒนา', 17774], ['1037', 'ราชเทวี', 15063]]);
-  assert.deepEqual([a.value, a.homePlacedValue, a.homeValue, Math.round(a.share)], [53516, 152864, 153200, 35], 'the share is of the province\'s whole total (placed and province-only rows)');
-  assert.deepEqual([a.count, a.homePlaced, a.homeUnplacedValue, a.homeRoomsUnknown], [490, 1581, 336, 9]);
+  assert.deepEqual(a.areas.map(x => [x.id, x.name, x.value]), [['1033', 'คลองเตย', 19428], ['1039', 'วัฒนา', 17774], ['1037', 'ราชเทวี', 14777]]);
+  assert.deepEqual([a.value, a.homePlacedValue, a.homeValue, Math.round(a.share)], [51979, 150872, 151208, 34], 'the share is of the province\'s whole total (placed and province-only rows)');
+  assert.deepEqual([a.count, a.homePlaced, a.homeUnplacedValue, a.homeRoomsUnknown], [488, 1577, 336, 9]);
   // Rail (CityMETER · Transit): within 500 m of an operating station, rows with a point only; both bases stated.
   assert.equal(RAIL_M, 500);
-  assert.deepEqual([a.rail.focus.within, a.rail.focus.base, a.rail.focus.noPoint], [25768, 38690, 14826]);
-  assert.deepEqual([a.rail.rest.within, a.rail.rest.base, a.rail.rest.noPoint], [32732, 77957, 21391]);
+  assert.deepEqual([a.rail.focus.within, a.rail.focus.base, a.rail.focus.noPoint], [31725, 46781, 5198]);
+  assert.deepEqual([a.rail.rest.within, a.rail.rest.base, a.rail.rest.noPoint], [41596, 93424, 5469]);
   assert.equal(a.rail.focus.base + a.rail.focus.noPoint, a.value, 'rooms with and without a point add up to the focus');
   // The district with the most rooms outside Bangkok holds more than any Bangkok district.
   assert.deepEqual([a.outside.id, a.outside.name, a.outside.province, a.outside.value], ['2004', 'บางละมุง', 'CBI', 62561]);
