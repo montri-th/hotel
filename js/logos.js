@@ -1,6 +1,6 @@
 /**
  * Brand logos next to hotel names (owner 2026-11-01: the research team's chain-brand logo library, prepared with
- * ChatGPT, “เฉพาะแบรน hotel ที่เป็น chain”).
+ * ChatGPT, limit logos to hotel chains).
  *
  * data/brand-logos.json (scripts/build-logos.py): one display file per brand of this release, every byte SHA-256
  * checked against the library manifest and the sheet tab 48_LOGO_LIBRARY. Logos are identity marks, not icons

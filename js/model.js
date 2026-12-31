@@ -44,7 +44,7 @@ export const SIZE_BANDS = Object.freeze([
 ]);
 export const sizeOf = rooms => (Number.isFinite(rooms) && rooms > 0 ? SIZE_BANDS.find(b => rooms >= b.min && rooms <= b.max)?.id || '' : '');
 /**
- * Symbol size on the map (owner 2026-11-01: “โรงแรมจำนวนห้องมากน้อย … เท่ากันหมด”): the symbol's AREA grows with the
+ * Symbol size on the map (owner 2026-11-01: hotel symbols look identical regardless of room count): the symbol's AREA grows with the
  * recorded rooms — radius = k(zoom) · √(rooms / 100), rooms capped at ROOMS_SIZE_CAP (above it the cap size), never
  * below PIN_MIN_RADIUS. A record with unknown rooms is drawn hollow at the 50-room size (EVID-05: never a measured 0).
  * PIN_SCALE gives k (px of radius for 100 rooms) by zoom; the legend and the HTML pins use the same numbers.
@@ -76,7 +76,7 @@ export function pinSizeExpression(factor = 1, add = 0, cap = 1e6) {
 export const pinSizeOf = rooms => (Number.isFinite(rooms) && rooms >= 200 ? 2 : Number.isFinite(rooms) && rooms >= 50 ? 1 : 0);
 
 /**
- * Importance of a record for labels (owner 2026-11-01: “เน้นให้แสดงโรงแรมที่สำคัญก่อน คือราคาสูงและจำนวนห้องมากก่อน”):
+ * Importance of a record for labels (owner 2026-11-01: prioritize hotels with high rates and many rooms):
  * the mean of its percentile among all records by recorded rooms and by recorded price (avg, else max, else min).
  * A record without a recorded price uses its rooms percentile only (a price is never guessed); without rooms, its
  * price percentile only; with neither, 0. Ranking only — never shown as a figure.
@@ -182,7 +182,7 @@ export function decodeDataset(json, index) {
       shop: c.shop[i] >= 0 ? {venue: retail[c.shop[i]], m: c.shopM[i]} : null,
       inBuilding: inBuilding[String(i)] || [], collections: collections[String(i)] || [],
     };
-    // The name the stay's brand lists now (owner 2026-11-02 “ทำไม novotel กะรน ใช้ logo Holiday Inn?”): the record keeps
+    // The name the stay's brand lists now (owner 2026-11-02 why Novotel Karon displays the Holiday Inn logo): the record keeps
     // its own names as the recorded name, shown under the heading and found by search.
     const now = current[String(i)];
     if (now?.[0]) {
@@ -191,14 +191,14 @@ export function decodeDataset(json, index) {
       row.nameEn = '';
       row.nameSource = {url: now[1] >= 0 ? json.urls?.[now[1]] || '' : '', on: now[2] || ''};
     }
-    // The stay's site (owner 2026-11-03 “… สร้างขอบเขตอาคาร ร่วมกับ site layout ของโรงแรม/รีสอท”): the buildings inside
+    // The stay's site (owner 2026-11-03 use hotel or resort site plans to help define building boundaries): the buildings inside
     // its research site boundary, as one interior point each (49_SITE_BOUNDARY_CHECK); the boundary stays in the sheet.
     const site = siteGroups[String(i)];
     if (site?.pts?.length && row.longitude !== null) {
       const credit = siteCredits[site.src];
       row.site = {points: site.pts, n: site.n || site.pts.length, on: site.on || '', source: siteSources[site.src] || '',
         url: site.url >= 0 ? json.urls?.[site.url] || '' : '',
-        // A site drawn from an OpenStreetMap area (owner 2026-11-06 “approve”) links the database's credit (ODbL 1.0).
+        // A site drawn from an OpenStreetMap area (approved by the owner 2026-11-06) links the database's credit (ODbL 1.0).
         credit: credit?.text && credit?.url ? {text: credit.text, url: credit.url} : null};
     }
     const a = area ? index.byId.get(area) : null;

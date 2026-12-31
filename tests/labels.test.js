@@ -34,7 +34,7 @@ test('candidates come from the central ellipse only; placement avoids blockers a
 });
 
 test('label text: a branded stay reads brand + site as text (logos are too small for a label); others one short name', () => {
-  // Owner 2026-11-01: “ป้าย logo เล็กไปก็มองไม่ออก … หาแบบที่ user อ่านง่าย เห็นเข้าใจเร็ว”.
+  // Owner 2026-11-01: choose legible, easily recognized labels because small logos are hard to identify.
   const P = ['ภูเก็ต', 'Phuket'];
   assert.deepEqual(labelParts({name: 'Grand Mercure Phuket Patong', nameEn: '', rooms: 314, brand: {name: 'Grand Mercure'}}, {places: P}), {brand: 'Grand Mercure', site: 'Patong', rooms: 314});
   assert.deepEqual(labelParts({name: 'Holiday Inn Resort', nameEn: '', rooms: null, brand: {name: 'Holiday Inn Resort'}}, {places: P}), {brand: 'Holiday Inn Resort', site: '', rooms: null}, 'no site line when it would repeat the brand; unknown rooms → no number');

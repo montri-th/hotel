@@ -5,8 +5,7 @@
  * Actions: select-area · select-hotel · select-building · select-station · select-province · filter-chain ·
  * filter-group · set-metric · back · explore-top · clear-focus · open-charts · open-table · clear-filter · leave-area.
  *
- * Copy (owner 2026-11-01, “เรื่องภาษา ขอที่ กระชับอ่านเข้าใจง่าย ใช้ symbol, logo, icon, charts มาช่วยทำให้ text
- * กระชับ … ตรงกับ context ของ ICP ตาม product statement ไม่มี caveats เลย และเป็นธรรมชาติ”): short Thai in the words of
+ * Copy (owner 2026-11-01, use clear, natural language suited to the product’s target audience without caveats; shorten text with symbols, logos, icons and charts): short Thai in the words of
  * the people deciding on hotel land, chains and visitor capacity; pictograms, logos and small bar charts carry what a
  * sentence used to; no caveat on screen. Exactness comes from the names themselves — “ราคาที่บันทึก”, “สูงราว”, a rank
  * “จาก N”, the numerator and denominator of every share (visible, or in the tile's title and accessible name) — and

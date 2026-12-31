@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// Research helper for 49_SITE_BOUNDARY_CHECK (stay sites, 0.3.6; owner 2026-11-03 “กรรมสิทธิ์ไม่ต้อง ขอ prompt ไปสั่ง chatgpt
-// เชื่อมอาคารแบบนี้ให้”). Run from the root of a clone of this repo (Node 20+, no packages). It reads the buildings with
+// Research helper for 49_SITE_BOUNDARY_CHECK (stay sites, 0.3.6; owner 2026-11-03 omit ownership data; provide a prompt for ChatGPT to link buildings this way). Run from the root of a clone of this repo (Node 20+, no packages). It reads the buildings with
 // the same code the demo map uses (js/massing.js, js/shell/mvt.js, js/shell/building-units.js, js/shell/building-join.js), so a point it
 // writes stands inside a building the map draws. It writes nothing in data/ — the research sheet stays the record;
 // outputs go to sites/ (git-ignored).
@@ -11,9 +10,9 @@
 //       --source dol_parcels+site_layout|osm_polygon+site_layout|osm_polygon_auto|site_layout --evidence <https page of the layout>
 //       [--main "…"] [--notes "…"] [--by "…"]
 //       (dol_parcels+site_layout: the site follows the Department of Lands parcels read on LandsMaps / D-Value with the
-//       layout; osm_polygon+site_layout (owner 2026-11-06 “approve”): the site follows an OpenStreetMap area of the stay —
+//       layout; osm_polygon+site_layout (approved by the owner 2026-11-06): the site follows an OpenStreetMap area of the stay —
 //       skill osm-area-site-join, class own, its site.geojson as --site — checked with the layout and imagery, the OSM
-//       element and its date in --notes; osm_polygon_auto (owner 2026-11-08 08:17 “อัตโนมัติก่อน แล้วค่อยเทียบผังแห่งสำคัญ”):
+//       element and its date in --notes; osm_polygon_auto (owner 2026-11-08 08:17 automate checks first, then compare key properties against site plans):
 //       the same OpenStreetMap area of the stay checked automatically — other uses cut by rule (skill osm-area-site-join,
 //       cuts_hotel.py), no layout or imagery check, the OSM element page as --evidence, --by "Claude (ตรวจอัตโนมัติ)";
 //       a layout check later turns the row into osm_polygon+site_layout; site_layout: no parcel could be read and no OSM
