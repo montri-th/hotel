@@ -188,6 +188,8 @@ export default {
     'จังหวัด': 'Province',
     'ทุกจังหวัด': 'All provinces',
     'ทุกเครือ': 'All chains',
+    'แบรนด์': 'Brand',
+    'ทุกแบรนด์': 'All brands',
     'ล้างทั้งหมด': 'Clear all',
     'กรองตามประเภทที่พัก': 'Filter by property type',
     'กรองตามขนาด (จำนวนห้อง)': 'Filter by size (rooms)',

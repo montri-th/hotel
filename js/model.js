@@ -213,7 +213,7 @@ export function decodeDataset(json, index) {
 
 /**
  * Shared filter used by map, counters, charts, panel and table.
- * f = {search, group, size, province, chain}; chain 'none' = records with no hotel group in the data (no brand, or a
+ * f = {search, group, size, province, chain, brand}; chain 'none' = records with no hotel group in the data (no brand, or a
  * brand the brand register links to no group).
  * Area selection and area focus are applied by the caller (row scopes, see app.js).
  */
@@ -226,6 +226,7 @@ export function filterRows(rows, f = {}) {
     if (f.size && r.size !== f.size) return false;
     if (f.province && r.province !== f.province) return false;
     if (f.chain === 'none' ? r.chain : f.chain && r.chain?.id !== f.chain) return false;
+    if (f.brand && r.brand?.id !== f.brand) return false;
     return terms.every(t => r.haystack.includes(t));
   });
 }

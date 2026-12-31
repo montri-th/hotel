@@ -1,5 +1,7 @@
 # CityMETER Hotel 0.3.10 — verification
 
+**Release 0.8.18 (2026-12-31, cache tag `20261231-r1`):** citymeter-shell 0.11.0: a name typed opens what it means, every view has a short link to send, a view about one brand or one company shows all of its places, a place can be kept and set beside another, and the market section says its findings as cards with the people who live round a point and shows the neighbourhoods where this kind of business gathers. No data file changes. This demo's own tests pass.
+
 Release 0.3.10 (commit `934f9ce`, cache tag `?v=20261108-r21`) adds 181 stays whose OpenStreetMap area an automatic name
 rule accepted and compares every automatic site with evidence its frame did not come from; section 0 records how it was
 checked. Section 0a records 0.3.8–0.3.9 (267 automatic sites and the terrain camera), 0b 0.3.7 (eleven stays from OSM

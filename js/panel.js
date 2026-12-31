@@ -274,7 +274,7 @@ function railCompare(insight, unit, count, w) {
 /**
  * focusMode: 'auto' (default top districts) · 'explicit' (user-chosen) · 'none' (every district).
  */
-export function renderOverview({insight, summary, overview, focusMode = 'auto', classOf = () => 'var(--scale-count-3)', provinces = [], unknownProvince = 0,
+export function renderOverview({stands = '', insight, summary, overview, focusMode = 'auto', classOf = () => 'var(--scale-count-3)', provinces = [], unknownProvince = 0,
   province = '', chainCard = '', stations = [], ctx = {}}) {
   const unit = ctx.unit;
   const count = insight.areas.length;
@@ -311,6 +311,7 @@ export function renderOverview({insight, summary, overview, focusMode = 'auto', 
       ${railCompare(insight, unit, count, w)}${outsideLine(insight, home, unit, province)}
       <div class="aha-actions">${toggle}<button type="button" data-action="open-charts" class="btn quiet">เปรียบเทียบพื้นที่</button></div></section>`;
   }
+  if (stands) aha = stands;      // one brand or one company: where its places are (js/shell/subject.js)
   const narrowed = focusMode !== 'none' && count > 0 && summary.count !== overview.count;
   const metrics = `<section class="metrics" aria-label="${narrowed ? 'ตัวเลขของพื้นที่ที่โฟกัส' : 'ตัวเลขรวมของข้อมูลที่เลือก'}">
     ${metricTile(summary.rooms, `ห้อง${narrowed ? ' ในโฟกัส' : ''}`, 'rooms')}
@@ -548,5 +549,6 @@ export function renderFilterChips(values, labels) {
   if (values.size) push('size', labels.size[values.size] || values.size);
   if (values.province) push('province', labels.province[values.province] || values.province);
   if (values.chain) push('chain', values.chain === 'none' ? 'ไม่ระบุเครือ' : labels.chain[values.chain] || values.chain);
+  if (values.brand) push('brand', labels.brand?.[values.brand] || values.brand);
   return chips.length ? `<ul class="filter-chips" aria-label="ตัวกรองที่ใช้อยู่">${chips.join('')}<li><button type="button" class="filter-chip clear-all" data-action="clear-filter" data-id="all">ล้างทั้งหมด</button></li></ul>` : '';
 }
