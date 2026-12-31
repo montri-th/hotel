@@ -131,7 +131,7 @@ test('boundaries: 928 districts and 77 provinces from production; per-province f
   assert.equal(indexJSON.metadata.receiptsSha256, receipts.baseSha256);
 });
 
-test('current name (owner 2026-11-02 “ทำไม novotel กะรน ใช้ logo Holiday Inn?”): a rebranded record reads under the name its brand lists, its own name kept and searchable', () => {
+test('current name (owner 2026-11-02 why Novotel Karon displays the Holiday Inn logo): a rebranded record reads under the name its brand lists, its own name kept and searchable', () => {
   const {raw, data} = load();
   const fold = s => ` ${String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' and ').match(/[0-9a-z]+/g)?.join(' ') || ''} `;
   const shown = data.rows.filter(r => r.recorded);
@@ -169,7 +169,7 @@ test('current name (owner 2026-11-02 “ทำไม novotel กะรน ใช
   assert.ok(!data.rows.some(r => /&amp;|&quot;/.test(`${r.name} ${r.nameEn}`)), 'source HTML entities read as characters');
 });
 
-test('site groups (owner 2026-11-03 “พี่เลือกโฉนดให้เลย มาสร้างขอบเขตอาคาร ร่วมกับ site layout ของโรงแรม/รีสอท”): a checked site publishes its buildings as points — no parcel, deed or note', () => {
+test('site groups (owner 2026-11-03 select parcels and combine them with hotel or resort layouts to define building boundaries): a checked site publishes its buildings as points — no parcel, deed or note', () => {
   const {raw, data} = load();
   const meta = raw.meta.siteGroups, groups = Object.entries(raw.siteGroups);
   assert.equal(meta.tab, '49_SITE_BOUNDARY_CHECK');
@@ -200,7 +200,7 @@ test('site groups (owner 2026-11-03 “พี่เลือกโฉนดใ�
   const pilots = {'HOTEL-TAT-20160504143431473963': 20, 'HOTEL-TAT-20160428122116456581': 19, 'HOTEL-TAT-20160501120539473664': 21};
   for (const [id, n] of Object.entries(pilots)) assert.equal(byId.get(id).site?.n, n, id);
   assert.match(byId.get('HOTEL-TAT-20160428122116456581').site.url, /^https:\/\/theoldphuket\.com\//);
-  // 0.3.7 (owner 2026-11-06 20:39 “approve”): eleven stays whose OpenStreetMap area was checked with their layout.
+  // 0.3.7 (approved by the owner 2026-11-06 20:39): eleven stays whose OpenStreetMap area was checked with their layout.
   const osm = {
     'HT-93bb06cb-d09d-4af6-ac33-435d2020346f': 26, 'HOTEL-TAT-20200930195143476289': 63, 'HOTEL-TAT-20201215151208694940': 6,
     'HOTEL-TAT-2014010111995': 26, 'HOTEL-TAT-20160107162547404922': 33, 'HT-27773b81-7842-4085-974a-e55d716eda62': 77,
@@ -216,9 +216,9 @@ test('site groups (owner 2026-11-03 “พี่เลือกโฉนดใ�
   }
   assert.deepEqual(meta.credits['osm_polygon+site_layout'],
     {text: '© OpenStreetMap contributors', licence: 'ODbL 1.0', url: 'https://www.openstreetmap.org/copyright', note: 'the site follows an OpenStreetMap area of the stay'});
-  // 0.3.8 (owner 2026-11-08 08:17 “อัตโนมัติก่อน แล้วค่อยเทียบผังแห่งสำคัญ”): the OpenStreetMap area of the stay's own, checked by
+  // 0.3.8 (owner 2026-11-08 08:17 automate checks first, then compare key properties against site plans): the OpenStreetMap area of the stay's own, checked by
   // rule (osm_polygon_auto: other uses cut automatically, no layout yet) — 267 stays across the country (3,722 buildings);
-  // 0.3.10 (owner 09:45 “เทียบอัตโนมัติ และ พี่ทำกฎอัตโนมัติเลย”): 181 more from the areas the name rules accept (2,821 buildings).
+  // 0.3.10 (owner 09:45 automate comparisons and implement matching rules now): 181 more from the areas the name rules accept (2,821 buildings).
   const auto = groups.filter(([, v]) => v.src === 'osm_polygon_auto');
   assert.equal(auto.length, 448);
   assert.equal(auto.reduce((s, [, v]) => s + v.n, 0), 6543);

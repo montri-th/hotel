@@ -45,7 +45,7 @@ test('every panel view ends with one provenance line — dataset · source · da
       assert.ok(/ขอบเขต \S/.test(t), `${name}: boundary`);
       assert.ok(html.includes('<span class="prov-part prov-method"><a href="DATA_METHOD.md"'), `${name}: the method link`);
       assert.equal((html.match(/class="hint panel-foot provenance"/g) || []).length, 1, `${name}: exactly one provenance line`);
-      // Owner 2026-11-01: “ไม่มี caveats เลย” — exactness comes from names, numerators and denominators, and the provenance.
+      // Owner 2026-11-01: omit all on-screen caveats — exactness comes from names, numerators and denominators, and the provenance.
       assert.ok(!/ไม่ใช่|ยังไม่ได้ตรวจ|อาจเป็น|ไม่ได้แปลว่า|ไม่ทราบช่วงเวลา|ยืนยันแล้ว|ค่าประมาณ|นับในยอดรวม/.test(t), `${name}: no caveat on screen — ${(t.match(/.{0,40}(ไม่ใช่|ยังไม่ได้ตรวจ|อาจเป็น|ไม่ได้แปลว่า|ไม่ทราบช่วงเวลา|ยืนยันแล้ว|ค่าประมาณ|นับในยอดรวม).{0,40}/) || [''])[0]}`);
       assert.ok(!/ตั้งอยู่ใน|ยอดขาย|ส่วนแบ่งตลาด|อัตราการเข้าพัก|ADR|RevPAR|รายได้|ความหนาแน่น/.test(t), `${name}: no located-inside, sales, share, occupancy, ADR, revenue or density claim`);
     }
@@ -182,7 +182,7 @@ test('Google actions: public names and points only, https, the question of the v
   assert.deepEqual(acts.map(a => a.id), ['ai', 'maps', 'streetview']);
   assert.ok(acts.every(a => a.href.startsWith('https://www.google.com/')));
   assert.ok(decodeURIComponent(acts[0].href).includes('ยังเปิดให้บริการอยู่ไหม'));
-  // 0.3.3 (owner 2026-11-02 “ทำให้มันตอบทันเลยได้มั้ย”): a plain Google Search, answered at the top by Google's AI
+  // 0.3.3 (owner 2026-11-02 provide an immediate answer if possible): a plain Google Search, answered at the top by Google's AI
   // Overview — a link straight into AI Mode (udm=50) stops at Google's “Continue with this search?” from another site.
   const views = [acts, contextActions({kind: 'area', area: {place: 'เขตวัฒนา', province: 'กรุงเทพมหานคร'}}),
     contextActions({kind: 'station', station: {name: 'อโศก', lines: ['สุขุมวิท']}}), contextActions({kind: 'chain', chain: {name: 'Accor'}}),

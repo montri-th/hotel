@@ -1,5 +1,7 @@
 # CityMETER Hotel 0.3.10 — verification
 
+**Release 0.8.19 (2026-12-31, cache tag `20261231-r5`):** citymeter-shell 0.12.0: how much the page is used is counted in totals, without knowing who; a line under the answer says what is counted and turns it off. No data file changes. This demo's own tests pass.
+
 **Release 0.8.18 (2026-12-31, cache tag `20261231-r1`):** citymeter-shell 0.11.0: a name typed opens what it means, every view has a short link to send, a view about one brand or one company shows all of its places, a place can be kept and set beside another, and the market section says its findings as cards with the people who live round a point and shows the neighbourhoods where this kind of business gathers. No data file changes. This demo's own tests pass.
 
 Release 0.3.10 (commit `934f9ce`, cache tag `?v=20261108-r21`) adds 181 stays whose OpenStreetMap area an automatic name
@@ -17,7 +19,7 @@ published commit is recorded in `RELEASE_RECEIPT.json` of the handoff bundle (it
 
 ## 0. Release 0.3.10 — review rules and the automatic comparison
 
-Owner 2026-11-08 09:45 “เทียบอัตโนมัติ และ พี่ทำกฎอัตโนมัติเลย / อันไหนพี่มั่นใจน้อยค่อยทำรายการมาให้ผมดู มารีวิวหลังจากที่ขึ้นเวบเสร็จแล้ว”.
+Owner 2026-11-08 09:45 automate comparisons and rules, listing only low-confidence cases for review after publication.
 
 - **Rules (DATA_METHOD §7c “Review rules”):** the 757 stays of class `review` from the same extract and match. The first
   version accepted 323; reading the pairs found areas of two places (อาลาวี่ เฮ้าส์ / Navy House 33, Swan Beach Resort /
@@ -55,7 +57,7 @@ the owner reviews the less certain ones from a list outside this repository.
 
 ## 0a. Releases 0.3.8–0.3.9 — sites across the country from OpenStreetMap areas checked automatically
 
-Owner 2026-11-08 07:45 “เพิ่มเลย” (append the stays the tab did not list) and 08:17 “อัตโนมัติก่อน แล้วค่อยเทียบผังแห่งสำคัญ”
+Owner 2026-11-08 07:45 add the missing properties now (append the stays the tab did not list) and 08:17 automate checks first, then compare key properties against site plans
 (an automatic check now, the layout of the important stays later).
 
 - **Source of the frames:** the Geofabrik extract of Thailand (`thailand-261106.osm.pbf`, 329,937,419 bytes, OSM data to
@@ -99,7 +101,7 @@ important stays first.
 
 ## 0b. Release 0.3.7 — sites from OpenStreetMap areas
 
-Owner 2026-11-06 20:39 “approve” (to adding `osm_polygon+site_layout` as the third source of `49_SITE_BOUNDARY_CHECK`)
+Approved by the owner 2026-11-06 20:39 (to adding `osm_polygon+site_layout` as the third source of `49_SITE_BOUNDARY_CHECK`)
 and 21:01 “please continue”.
 
 - Research sheet: eleven rows of `49_SITE_BOUNDARY_CHECK` written in place, columns O–W only (ranks 9, 10, 29, 87, 127,
@@ -142,8 +144,7 @@ read “อาคาร · ยังไม่มีข้อมูลอาค�
 
 ## 0c. Release 0.3.6 — resort sites
 
-Owner request (2026-11-03 08:08): “ไม่ต้องทำเครื่องมือเลือกอาคาร แต่พี่เลือกโฉนดให้เลย มาสร้างขอบเขตอาคาร ร่วมกับ site
-layout ของโรงแรม/รีสอท ทดลองกับสามแห่งนี้ก่อน”.
+Owner request (2026-11-03 08:08): skip the building selector; choose parcels and combine them with hotel or resort layouts to draw building boundaries; test the 3 examples first.
 
 - Research sheet: `49_SITE_BOUNDARY_CHECK` rows 4 (Phuket Orchid Resort & Spa), 42 (Holiday Inn Resort Phuket Karon
   Beach, recorded as Novotel) and 61 (The Old Phuket Karon Beach Resort) written in place, columns O–W
@@ -182,8 +183,7 @@ estimate 14.8 m) stands where the Esri imagery shows the pool; the site shows it
 
 ## 0d. Release 0.3.5 — more map on a phone
 
-Owner request (2026-11-02 23:11, with a phone screenshot of the country view in Safari): “ในมือถือ เหลือพื้นที่ map
-น้อยมาก ช่วยปรับปรุงด้วย”. The screenshot also showed the legend ticks “11,026” and “153,200” written over each other.
+Owner request (2026-11-02 23:11, with a phone screenshot of the country view in Safari): increase the space available for the map on mobile. The screenshot also showed the legend ticks “11,026” and “153,200” written over each other.
 
 Measured in Chrome on same-origin frames (`window.__citymeter`), free map = from the toolbar's foot to the top of the
 first thing covering the map from below:
@@ -212,9 +212,7 @@ keep them, so the free box there stops left of them while a phone's does not.
 
 ## 0e. Release 0.3.4 — current names, light water, every search word
 
-Owner questions (2026-11-02 21:38–21:39): “ทำไม novotel กะรน ใช้ logo Holiday Inn?” · “ใน light theme ทำให้ทะเล/water
-body ดูเหมือนน้ำมากกว่านี้ได้มั้ย แต่ยัง clean and quiet อยู่นะ” · “โรงแรม รีสอท ที่เป็นกลุ่มหลายอาคาร เช่น บังงกาโลว์ หรือ
-pool villa สามารถ ทำ spatial join เป็นกลุ่มอาคารเลยได้มั้ย ถึงจะสมจริง”.
+Owner questions (2026-11-02 21:38–21:39): เหตุใดโลโก้ Holiday Inn จึงปรากฏที่โนโวเทล กะรน · make water more recognisable in light mode while keeping it subtle · can a hotel or resort of many buildings, such as bungalows or pool villas, be joined as one group of buildings, to look real.
 
 **Cause of the Novotel / Holiday Inn pair.** `01_VENUES` row `HOTEL-TAT-20160504143431473963` keeps the TAT register name
 (Novotel Phuket Karon Beach Resort and Spa) with `brand_name` Holiday Inn Resort; its `19_AFFILIATIONS` row is IHG's own
@@ -261,8 +259,7 @@ Not checked: Safari, Firefox, a physical phone; the hover card of a renamed stay
 
 ## 0f. Release 0.3.3 — ถาม Google AI answers at once
 
-Owner question (2026-11-02 07:31): “ตอนนี้กด "ถาม Google AI" แล้วมันไม่เปิด result ที่ถามทันทีแต่มี dialogue มาแทรก …
-ทำให้มันตอบทันเลยได้มั้ย”. Measured in Chrome (signed in to Google), 2026-11-02:
+Owner question (2026-11-02 07:31): open Google AI results immediately without an intervening dialogue. Measured in Chrome (signed in to Google), 2026-11-02:
 
 | Link | Opened by | Result |
 |---|---|---|
@@ -292,8 +289,7 @@ and `r9` (`4ba1bbe`) the same morning before the walk found the fixes below (pho
 building); each push was attested. Earlier releases: 0.3.1 (`8a05b44`, `r7`), 0.3.0 (`0016573`, `r6`), 0.2.0
 (`6e699b7`, `r5`), 0.1.0 (`cf8fa6b`, `r2`).
 
-Owner rule for this release (2026-11-02 00:07): “เวลาคลิกที่ poi hotel แล้วต้องแสดง 2-point perspective ของ 3d building
-mass ทุกกรณีสิ”.
+Owner rule for this release (2026-11-02 00:07): always show 3D buildings in 2-point perspective when a hotel point is selected.
 
 ## 1. Unit tests on the real data — 120 pass, 0 fail
 

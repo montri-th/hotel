@@ -48,7 +48,7 @@ a walking route or a catchment; computed at build time, a row without a point ha
             another CityMETER research dataset whose source point falls in the same research building mass as the
             hotel's point (not a tenancy, floor or located-in claim)
 
-CURRENT NAME (owner question 2026-11-02 “ทำไม novotel กะรน ใช้ logo Holiday Inn?”): the sheet links a record to the
+CURRENT NAME (owner question 2026-11-02 why Novotel Karon displays the Holiday Inn logo): the sheet links a record to the
 brand that operates the property now, with evidence, and keeps the record's own name (a TAT register name can predate a
 rebrand: Novotel Phuket Karon Beach Resort and Spa → Holiday Inn Resort Phuket Karon Beach). When a branded record's
 Latin name carries no label of its linked brand, and the brand's own listing of the property (19_AFFILIATIONS, an
@@ -58,13 +58,13 @@ capitals only reads in title case); the record's own names stay in the row (`nam
 and searchable. A Thai-only record name, or a brand listing the property under several names, keeps the record's name.
 Nothing else of the row changes.
 
-SITE (owner 2026-11-03 “พี่เลือกโฉนดให้เลย มาสร้างขอบเขตอาคาร ร่วมกับ site layout ของโรงแรม/รีสอท”): a stay spread over
+SITE (owner 2026-11-03 select parcels and combine them with hotel or resort layouts to define building boundaries): a stay spread over
 several buildings whose 49_SITE_BOUNDARY_CHECK row is `checked` publishes its buildings — `buildings_in_boundary`, the
 interior points of the drawn buildings (CityMETER Building V4 or OpenStreetMap) inside the research site boundary, as
 "lon,lat;lon,lat" — so the map can show them as one site (data.siteGroups[row] = {pts, n, on, src, url}). The boundary
 itself (`boundary_geojson`, drawn from Department of Lands parcel outlines and the stay's own site layout, or since
-2026-11-06 an OpenStreetMap area of the stay checked with its layout — owner “approve” to osm_polygon+site_layout — or,
-since 2026-11-08, the same area checked automatically — owner “อัตโนมัติก่อน แล้วค่อยเทียบผังแห่งสำคัญ”, osm_polygon_auto), the
+2026-11-06 an OpenStreetMap area of the stay checked with its layout — approved by the owner: osm_polygon+site_layout — or,
+since 2026-11-08, the same area checked automatically — owner automate checks first, then compare key properties against site plans, osm_polygon_auto), the
 deed numbers and the researcher's notes stay in the sheet: no parcel shape, deed number or owner is published. A point more
 than SITE_MAX_M from the stay's own point stops the build. The tab is read from the export, or from --sites (a CSV of the
 live tab — its header and checked rows suffice; its SHA-256 is recorded). The check dates of the sites date the data set.
@@ -87,8 +87,8 @@ SITE_STATUS = ('checked',)
 SITE_MAX_M = 600  # a site building this far from the stay's own point is a sheet error, not a site
 SITE_SOURCES = {  # boundary_source codes of 49_SITE_BOUNDARY_CHECK → the words the provenance line uses
     'dol_parcels+site_layout': 'รูปแปลงกรมที่ดิน + ผังที่พัก',
-    'osm_polygon+site_layout': 'กรอบ OpenStreetMap + ผังที่พัก',  # owner 2026-11-06 “approve”: the tab's third source
-    # owner 2026-11-08 08:17 “อัตโนมัติก่อน แล้วค่อยเทียบผังแห่งสำคัญ”: the same OSM area of the stay checked by rule, no layout yet
+    'osm_polygon+site_layout': 'กรอบ OpenStreetMap + ผังที่พัก',  # approved by the owner 2026-11-06: the tab's third source
+    # owner 2026-11-08 08:17 automate checks first, then compare key properties against site plans: the same OSM area of the stay checked by rule, no layout yet
     'osm_polygon_auto': 'กรอบ OpenStreetMap (ตรวจอัตโนมัติ)',
     'site_layout': 'ผังที่พัก',
     'dol_parcels': 'รูปแปลงกรมที่ดิน',

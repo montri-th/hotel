@@ -8,7 +8,7 @@ at run time, so these are fixtures, not constants.
 
 ## วิธีนับ — อ่านตัวเลขในหน้าอย่างไร
 
-หน้าจอไม่มีคำเตือน (เจ้าของ 1 พ.ย. 2569: “ไม่มี caveats เลย”) ทุกบรรทัดที่มาท้ายหน้ามีลิงก์ “วิธีนับ” มาที่นี่ ขอบเขตของตัวเลขอยู่ตรงนี้ที่เดียว
+หน้าจอไม่มีคำเตือน (เจ้าของ 1 พ.ย. 2569: งดข้อความเตือนบนจอ) ทุกบรรทัดที่มาท้ายหน้ามีลิงก์ “วิธีนับ” มาที่นี่ ขอบเขตของตัวเลขอยู่ตรงนี้ที่เดียว
 
 - **ห้อง** = จำนวนห้องที่แหล่งบันทึก (`rooms_selected`) รวมต่อพื้นที่ ไม่ใช่ห้องว่างต่อคืน อัตราการเข้าพัก หรือขนาดตลาด ที่พักที่ไม่ทราบจำนวนห้องไม่นับเป็น 0 ห้อง (แท่ง “ไม่ทราบ” ลายทแยง)
 - **แห่ง** = รายการที่พักหนึ่งรายการตามแหล่ง ยังไม่ได้ตรวจภาคสนามว่ายังเปิดอยู่ ชุดข้อมูลเป็น research master ไม่ใช่สำมะโนที่พักทั้งประเทศ
@@ -75,7 +75,7 @@ Star ratings are not published (64 rows only, `source_recorded_not_certification
 
 ## 2a. Names: recorded and current (0.3.4)
 
-Owner question 2026-11-02: “ทำไม novotel กะรน ใช้ logo Holiday Inn?”. The research sheet links a record to the brand
+Owner question 2026-11-02: why Novotel Karon displays the Holiday Inn logo. The research sheet links a record to the brand
 that operates the property now, with evidence, and keeps the record's own name: the TAT register still names the asset
 at 568 Patak as Novotel Phuket Karon Beach Resort and Spa, IHG lists it as Holiday Inn Resort Phuket Karon Beach
 (`19_AFFILIATIONS`, retrieved 2026-10-24), so the panel showed a Novotel name beside a Holiday Inn Resort logo.
@@ -271,7 +271,7 @@ A district opens into its subdistricts: `at=BKK/S/103902`. The codes, the names 
 - **Terrain mode** (`js/shell/terrain.js`): at site scale (zoom ≥ 12.5, 3D view), when the visible ground spans at least 30 m
   (p95 − p5 of a 14 × 14 sample of the DEM at zoom 11; off below 20 m or zoom 12.2), the map shows 3D ground exaggerated
   × 1.5 (said in the legend) and a hillshade in basemap tones; the district fill switches off from zoom 12.5 (a hard
-  switch). Since 0.3.0 (owner 2026-11-01: “อยากให้เห็นอาคารบนภูมิประเทศ”) the building or stay being looked at keeps
+  switch). Since 0.3.0 (owner 2026-11-01: show buildings on the terrain) the building or stay being looked at keeps
   terrain too: its site decides — p95 − p5 of a 12 × 12 sample at zoom 11 over ±1 km ≥ 30 m (Sri Panwa 31 m, above
   Patong 154 m; Bangkok's towers read 16–20 m) — and the building camera, the x-ray and the pins stand on the drawn
   ground. Terrain is switched on or off only while the camera is still (MapLibre 5.6.2 stops rendering when a terrain
@@ -286,7 +286,7 @@ A district opens into its subdistricts: `at=BKK/S/103902`. The codes, the names 
 
 ## 7b. Buildings per area (0.3.0)
 
-Owner decision 2026-11-01 (point 3): “ใช้เกณฑ์ 15% … ได้”, “กรุงเทพฯ ใช้เขตเป็นหน่วย … ได้”, with the question first
+Owner decision 2026-11-01 (point 3): approved the 15% threshold, approved to use districts as Bangkok units, with the question first
 answered whether CityMETER keeps OpenStreetMap's multi-part (LOD2+) buildings.
 
 - **Unit**: every อปท. (CityMETER production `municipalityInfos`) that holds at least one stay with a point, by its
@@ -328,9 +328,7 @@ answered whether CityMETER keeps OpenStreetMap's multi-part (LOD2+) buildings.
 
 ## 7c. Stay sites (0.3.6–0.3.10)
 
-Owner request 2026-11-03: “ไม่ต้องทำเครื่องมือเลือกอาคาร แต่พี่เลือกโฉนดให้เลย มาสร้างขอบเขตอาคาร ร่วมกับ site layout ของ
-โรงแรม/รีสอท ทดลองกับสามแห่งนี้ก่อน”, after “ลองใช้พิกัดโรงแรม/รีสอท ไปค้นจาก landsmaps.dol.go.th … เพื่อไปดูว่ามีโฉนดใดบ้างเป็น
-ของโรงแรม รีสอทนั้น แล้วนำกลับมาจัดกลุ่มอาคารรวมเป็นพื้นที่รีสอทเดียวกัน” (with assessprice.treasury.go.th).
+Owner request 2026-11-03: skip the building selector; choose parcels and combine them with hotel or resort layouts to draw building boundaries; test the 3 examples first, after a request to look up the title deeds of a hotel or resort from its point on landsmaps.dol.go.th and assessprice.treasury.go.th and to group its buildings into one site.
 
 - **Sources of the boundary (research, in the sheet)**: Department of Lands parcel outlines as LandsMaps draws them after
   a deed search (its parcel map layer, read from the display), the Treasury Department's appraisal map (D-Value) for the
@@ -354,7 +352,7 @@ Owner request 2026-11-03: “ไม่ต้องทำเครื่องม
   no drawn outline holds is left out, never snapped to a neighbour. The massing square round the pin grows to hold the
   site (`siteReach`). The panel reads “ทั้งรีสอร์ท N อาคาร” (N = the sheet's count), the source details a “ไซต์” row (count ·
   source · หน้าอ้างอิง · date) and the provenance line “ไซต์ รูปแปลงกรมที่ดิน + ผังที่พัก <date>”.
-- **Next sites** (owner 2026-11-03 “กรรมสิทธิ์ไม่ต้อง” and “ทำไมไม่ใช้โฉนด จากกรมที่ดินและธนารักษ์”): ownership is not
+- **Next sites** (owner 2026-11-03 no ownership verification needed and why parcels from the Land and Treasury departments were omitted): ownership is not
   proven, but the parcels still bound the site — deeds read on D-Value and LandsMaps, matched with the stay's layout
   (`dol_parcels+site_layout`); a site rests on the layout and imagery alone (`site_layout`, provenance “ไซต์ ผังที่พัก”)
   only where no parcel can be read and no OpenStreetMap area of the stay is found (next item). `scripts/site-candidates.mjs` lists the
@@ -362,7 +360,7 @@ Owner request 2026-11-03: “ไม่ต้องทำเครื่องม
   drawn building), turns the chosen buildings into the tab's cells (`buildings_in_boundary`, a 6 m envelope or the
   researcher's polygon as `boundary_geojson`) and checks a row's points (`check`).
 
-- **Third source — an OpenStreetMap area of the stay** (owner 2026-11-06 20:39 “approve”, to the question “เพิ่ม
+- **Third source — an OpenStreetMap area of the stay** (approved by the owner 2026-11-06 20:39, to the question “เพิ่ม
   `osm_polygon+site_layout` เป็นแหล่งที่ 3 ของ `49_SITE_BOUNDARY_CHECK` หรือไม่”): the site follows a `tourism`,
   `leisure=resort` or named `landuse` way or relation of OpenStreetMap that holds the stay's pin, carries the stay's own
   name and holds no other stay's pin (skill `osm-area-site-join`, class `own`, within the size band of the dataset); the
@@ -390,8 +388,7 @@ Owner request 2026-11-03: “ไม่ต้องทำเครื่องม
   stay on its layout (for example the wings of one Phuket resort outside its OSM area) are held, not written.
   Fair House Villas & Spa (Ko Samui, 14 buildings; resort map on a guest page) was checked the same way after the release
   and is published from 0.3.8.
-- **Fourth source — the same area checked automatically** (owner 2026-11-08 08:17, choosing “อัตโนมัติก่อน
-  แล้วค่อยเทียบผังแห่งสำคัญ” over a layout check of every stay, 5–10 minutes each; and 07:45 “เพิ่มเลย”, to appending the
+- **Fourth source — the same area checked automatically** (owner 2026-11-08 08:17, choosing automate first; then compare layouts for key properties over a layout check of every stay, 5–10 minutes each; and 07:45 add the missing properties now, to appending the
   stays the tab did not list): `boundary_source = osm_polygon_auto`. The OpenStreetMap area of the stay's own (class `own`
   as above) is read from the Geofabrik extract of Thailand (`thailand-261106.osm.pbf`, OSM data to 2026-11-06 21:21 UTC;
   the Overpass servers did not answer on 7–8 Nov) with the same filters, and every stay of the data set with a point is
@@ -417,8 +414,7 @@ Owner request 2026-11-03: “ไม่ต้องทำเครื่องม
   256 appended (rank blank, `multi_building_signal = osm_own_frame`); the tab was exported and every written cell read
   back unchanged, and every checked row's points stand in drawn buildings (`site-candidates.mjs check`). With the parcel
   and layout-checked sites: 282 sites, 4,150 buildings.
-- **Review rules (0.3.10)** (owner 2026-11-08 09:45 “เทียบอัตโนมัติ และ พี่ทำกฎอัตโนมัติเลย / อันไหนพี่มั่นใจน้อยค่อยทำรายการมาให้ผมดู
-  มารีวิวหลังจากที่ขึ้นเวบเสร็จแล้ว”): the areas the match left for a person (class `review`, 757 stays) are decided by
+- **Review rules (0.3.10)** (owner 2026-11-08 09:45 automate comparisons and decision rules; after publication list only low-confidence cases for owner review): the areas the match left for a person (class `review`, 757 stays) are decided by
   rule, in order. An area outside the size band, or carrying a part word the stay lacks (phase, condo, wing, tower …):
   no. Not a lodging area (tourism hotel, motel, guest house, hostel, apartment, chalet, resort or camp site; leisure
   resort or beach resort): no — a residential area only when its name carries a lodging word and the names score high.
@@ -514,4 +510,8 @@ and rows of §4a go into the sheet as well; the review file says what the page a
 - **Where this kind of business gathers.** The market section names the neighbourhoods of this kind, what they stand with and the places that look the same and have none, from `data/market/zones/hotel.json` of CityMETER · Administrative Area (its DATA_METHOD, section 28). They are drawn from the points of this page and are no administrative area. Standing near is an observation, not a cause.
 - **All the places of one brand or one company.** A view about one of them shows every place it has here and says first how they stand by province. It counts what this page holds under the filters that are on; it is not the whole network of the brand.
 - **People round a point.** About how many people live within a distance of a point comes from CityMETER · Resident: the registered people of November 2026, shared over the buildings that should be homes, in squares of about 180 m. It is an estimate, rounded to two figures. It says nothing about who passes by, who buys, or tenants and workers registered elsewhere.
-- **Kept places.** A place kept with «เก็บ» stays in the reader's own browser. Nothing is sent anywhere.
+- **Kept places.** A place kept with «เก็บ» stays in the reader's own browser; which place it is, is never sent.
+
+## Counting the use of the page (release 0.8.19)
+
+When the page is left, one line of numbers goes to citymeter.pages.dev itself: which page, its language, a small or a wide screen, opened from another page of the site, by a link or by itself, first time, again or often, the seconds it was on screen, and how many times something was opened, found by typing, shared, kept, compared or followed (`js/shell/tally.js` holds the whole list). There is no name of a place in it, no words typed, no address, no code for a reader or a device, and no cookie; nothing ties one line to another. The lines are kept for up to three months, and totals after that. A line under the answer says so and turns it off for that browser; a browser that asks not to be tracked is not counted, and neither is a copy of the page on another site.

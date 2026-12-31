@@ -1,7 +1,5 @@
 /**
- * Hotel labels near the middle of the view and the hover card (owner 2026-11-01, point 5: “แสดงชื่อหรือโลโก้ของ
- * จุดพวกที่อยู่กลาง ๆ viewport ตามการ pan tilt zoom หรือ mouse hovering”, “เน้นให้แสดงโรงแรมที่สำคัญก่อน คือราคาสูงและ
- * จำนวนห้องมากก่อน” and “ใช้ symbol, icon แทน text ยาว ๆ โดยเฉพาะป้ายใน map”).
+ * Hotel labels near the middle of the view and the hover card (owner 2026-11-01, point 5: show names or logos for central points as users pan, tilt, zoom or hover, the important hotels first: a high price, then many rooms and replace lengthy text with symbols or icons, especially on maps).
  *
  * From LABEL_MIN_ZOOM, the focus rows whose point lies in the central ellipse of the visible map (CENTRE_SHARE of its
  * half-width and half-height) compete for a short label: the brand logo (chain brands with an approved logo,
@@ -76,7 +74,7 @@ export function shortName(row, {hasLogo = false, places = []} = {}) {
 }
 
 /**
- * Pure: what a label says (owner 2026-11-01: “ป้าย logo เล็กไปก็มองไม่ออก … หาแบบที่ user อ่านง่าย เห็นเข้าใจเร็ว”).
+ * Pure: what a label says (owner 2026-11-01: choose legible, easily recognized labels because small logos are hard to identify).
  * A branded stay reads as two short lines of text — the brand in bold, then the site (its name without the brand,
  * type and place words); a stay without a brand is one line. Logos are too small to read at label size: they appear
  * in the card and the panel instead. Returns {brand, site, rooms}.
