@@ -45,8 +45,8 @@ and property pages, and provincial lists published on data.go.th.
 census of operating hotels (`operation_status = operation_not_revalidated` for 30,525 rows,
 `official_listing_not_field_verified` for 205). Nothing is merged, split or moved. The alias row of `37_IDENTITY_ALIASES`
 (an earlier record of the same current property, `accepted_same_current_post2024_property`) is kept out of every figure
-(`meta.aliases`), as the sheet's own rule says. 30,729 rows remained; the point review of §4a takes out 26 more, so
-**30,703 rows** remain.
+(`meta.aliases`), as the sheet's own rule says. 30,729 rows remained; the point review of §4a takes out 27 more, so
+**30,701 rows** remain.
 
 | Measure | Definition | Words on screen | Colour family |
 |---|---|---|---|
@@ -56,7 +56,7 @@ census of operating hotels (`operation_status = operation_not_revalidated` for 3
 A record with unknown rooms (blank `rooms_selected`, **79 rows** after the research team's room re-check of 1 Nov 2026 —
 `47_ROOM_RESOLUTION`, 258 tasks, 178 written back; raw zeros the sheet left unselected stay unknown) adds nothing to a room total and is counted apart (“ไม่ทราบจำนวนห้อง”) — never as 0 rooms. A district whose
 records all have unknown rooms is `no_data` under the rooms measure (hatch), never a measured 0. Known rooms:
-**1,029,493 rooms in 30,625 records** (1,033,157 in 30,650 before the rows of §4a that count twice or no longer).
+**1,029,469 rooms in 30,624 records** (1,033,157 in 30,650 before the rows of §4a that count twice or no longer).
 
 No ratio to area or population is drawn. Recorded rooms per km² or per person would read as a density or a market
 measure the data does not support.
@@ -106,7 +106,7 @@ The first method that applies (`row.admin`, `meta.adminMethods`):
 
 | Method | Rule | Rows |
 |---|---|---|
-| `source` | CityMETER Hotel V3 rows: the production DISTRICT the source API listed the row under (`…/hotel/info/beeSwarm/DISTRICT/{uuid}` → production code) | 28,380 |
+| `source` | CityMETER Hotel V3 rows: the production DISTRICT the source API listed the row under (`…/hotel/info/beeSwarm/DISTRICT/{uuid}` → production code) | 28,379 |
 | `name` | the row's own district name is a production district of its province | 2,117 |
 | `point` | the row's selected point lies in a production district of its province (display outline) | 197 |
 | `province` | province only — in every total, in no district colour | 35 |
@@ -137,12 +137,20 @@ released file and measures the nearest station and shopping place as §5 does, f
   Sheraton). 257 were found by rule: the map names one place to stay so in the district the register gives; a name that
   stands in four places or more needs the full name or the same number of rooms. 123 were read one by one: the same place under another
   spelling, in the other language, or under the brand it carries now. The panel says whose point it is.
-- **26 rows no longer count** (3,664 rooms): 11 that the register itself marks “ข้อมูลซ้ำ”, 6 that it marks “ปิด”, and 9
+- **28 rows no longer count** (4,378 rooms): 11 that the register itself marks “ข้อมูลซ้ำ”, 6 that it marks “ปิด”, and 10
   second rows of a place another row already counts (for example the Imperial Queen's Park, 1,251 rooms, which is now
-  the Bangkok Marriott Marquis Queen's Park). They are named in `meta.aliases` with the reason.
+  the Bangkok Marriott Marquis Queen's Park). The last one closed: the Lotus Hotel Pang Suan Kaew in Chiang Mai (690 rooms
+  in the register) took its last guests in January 2025, as Thansettakij reported on 31 January 2025; the row was read again
+  on 1 January 2027. They are named in `meta.aliases` with the reason.
 - **What stays open.** 1,169 records have no point. A place whose name the map does not hold, or holds more than once
   in the district, stays without one; no point is taken from a district centre or an address. The names on the map
   grow with time: the next round reads the map file again.
+- **91 pins moved into their own building** (`moved` in the review file; the map extract of 24 November 2026, read on
+  30 December 2026). Of 185 stays the map draws under their own name near the pin, 91 already stood in that building, and
+  91 pins stood outside it: 11 m from its wall at the median and 64 m at most, but for six: four were off by 119 to 433 m,
+  and two stood 1.6 and 3.6 km from the building of the same full name. One stays as it is because its name is common and
+  341 m apart, one because its whole site is drawn, and one is a second row of a hotel the register holds twice: same
+  English name, same 24 rooms, same pin. It no longer counts.
 - Four large hotels stand in the district beside the one the register names (Ambassador, Amari Watergate, JW Marriott,
   Holiday Inn Sukhumvit). They stay counted where the register puts them, as §3 says.
 
@@ -178,8 +186,8 @@ walking route, a travel time or a catchment.
   district(s) with the most of the measure outside that province.
   Snapshot (rooms): Bangkok · คลองเตย 19,428 · วัฒนา 17,774 · ราชเทวี 14,777 = 51,979 / 151,208 (34%; placed
   total 150,872 + 336 rooms placed only at province level); rail 68%
-  (31,725/46,781) vs 45% (41,596/93,424); outside: บางละมุง ชลบุรี 62,561. Snapshot (records): Phuket · เมืองภูเก็ต
-  1,024 · กะทู้ 862 = 1,886 / 2,223 (85%).
+  (31,845/46,781) vs 45% (41,596/93,424); outside: บางละมุง ชลบุรี 62,561. Snapshot (records): Phuket · เมืองภูเก็ต
+  1,023 · กะทู้ 862 = 1,885 / 2,222 (85%).
 - **Station panel** (`buildStationProfile`): rows with a point within 500 m of the station's reference point (a row near
   two stations is listed at both). **Station ranking** (`stationsOf`): each row counted once, at its nearest operating
   station.
@@ -227,7 +235,7 @@ range choices, table, and source and retrieval date.
 A district opens into its subdistricts: `at=BKK/S/103902`. The codes, the names and the outlines are those CityMETER · Administrative Area publishes (`../administrativearea/data/subdistricts/<CODE>.json`, format `citymeter-subdistricts/1`), read by relative URL one province at a time and never copied here. They are frames for navigation and counting, not an official boundary certificate.
 
 - **Where a record stands.** A record stands where its own point stands; one whose point lies in another district than the one it is counted in stays with its district. Nothing is placed by the name of a place or by an address, and no record is moved to another district.
-- **This release.** 29,499 of 30,703 records stand in a subdistrict (96.1%). The others: 1,169 have no usable point; 9 lie outside every outline of their province; 26 have a point in another district than the one they are counted in.
+- **This release.** 29,496 of 30,701 records stand in a subdistrict (96.1%). The others: 1,169 have no usable point; 9 lie outside every outline of their province; 27 have a point in another district than the one they are counted in.
 - **The sum.** The subdistricts of a district plus “ไม่ระบุแขวง/ตำบล” are the figure the page shows for the district, in each measure the level opens for (`tests/sublevel.test.js`).
 - **Not known is not zero.** A subdistrict without a record reads as none only when every record of the district has a place; otherwise it is hatched, because one of them may stand there. Records whose value nobody recorded add nothing and are named apart.
 - **Measures.** It opens for both measures, rooms and stays.

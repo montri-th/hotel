@@ -56,13 +56,13 @@ test('first screen (rooms): the Aha with numerator and denominator, the rail com
   const o = text(views().overview);
   assert.ok(o.includes('34% ของห้องพักกรุงเทพมหานคร อยู่ใน 3 เขตนี้'), o.slice(0, 300));
   assert.ok(o.includes('คลองเตย · วัฒนา · ราชเทวี') && o.includes('51,979 จาก 151,208 ห้อง'), 'the share of the province\'s whole total');
-  assert.ok(o.includes('ใกล้รถไฟฟ้า ≤ 500 ม. 3 เขตนี้ 68% 31,725 จาก 46,781 ห้อง') && o.includes('เขตอื่น 45% 41,596 จาก 93,424 ห้อง'), 'both bases in the accessible text');
+  assert.ok(o.includes('ใกล้รถไฟฟ้า ≤ 500 ม. 3 เขตนี้ 68% 31,845 จาก 46,781 ห้อง') && o.includes('เขตอื่น 45% 41,596 จาก 93,424 ห้อง'), 'both bases in the accessible text');
   assert.ok(o.includes('อันดับ 1 นอกกรุงเทพมหานคร: อำเภอบางละมุง ชลบุรี 62,561 ห้อง · มากกว่าทุกเขตของกรุงเทพมหานคร'));
   assert.ok(o.includes('สถานีที่มีห้องพักรอบ ๆ มากที่สุด') && o.includes('นานา (สุขุมวิท) 81 แห่ง · 10,132 ห้อง'));
   assert.ok(o.includes('มีแบรนด์ 468 แห่ง · 84,469 ห้อง'));
   assert.ok(o.includes('ไม่ทราบ 78'), 'unknown rooms are their own (hatched) size bar, never a 0-room band');
   const c = text(views('count').overview);
-  assert.ok(c.includes('85% ของที่พักภูเก็ต อยู่ใน 2 อำเภอนี้') && c.includes('1,886 จาก 2,223 แห่ง'));
+  assert.ok(c.includes('85% ของที่พักภูเก็ต อยู่ใน 2 อำเภอนี้') && c.includes('1,885 จาก 2,222 แห่ง'));
   assert.ok(!c.includes('ใกล้รถไฟฟ้า ≤ 500 ม.'), 'no rail comparison where nothing is near an operating station');
 });
 
@@ -75,7 +75,7 @@ test('district, station, chain and hotel panels: ranks, shares, straight-line co
   assert.ok(a.includes('มีห้องประชุม 7 แห่ง') && a.includes('ดูทั้งหมด 193 แห่ง'));
   assert.ok(!/ BWH Hotels 0 |The Ascott Limited \/ ASR 0 /.test(a), 'a group whose rooms are unknown never reads 0 rooms');
   const s = text(v.station);
-  assert.ok(s.includes('สถานีอโศก') && s.includes('5,397 ห้อง') && s.includes('52 แห่ง') && s.includes('500 ม. รอบสถานี'));
+  assert.ok(s.includes('สถานีอโศก') && s.includes('5,517 ห้อง') && s.includes('53 แห่ง') && s.includes('500 ม. รอบสถานี'));
   assert.ok(v.station.includes('pic-distance'), 'the straight-line radius carries the distance pictogram');
   const h = text(v.hotel);
   assert.ok(h.includes('378 ห้อง · 300+') && h.includes('Mercure · Accor') && h.includes('สนามกีฬาแห่งชาติ (สีลม) 80 ม.'));
