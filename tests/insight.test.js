@@ -18,7 +18,7 @@ test('first Aha (snapshot fixture, rooms): the three เขต with the most rec
   assert.deepEqual([a.count, a.homePlaced, a.homeUnplacedValue, a.homeRoomsUnknown], [488, 1577, 336, 9]);
   // Rail (CityMETER · Transit): within 500 m of an operating station, rows with a point only; both bases stated.
   assert.equal(RAIL_M, 500);
-  assert.deepEqual([a.rail.focus.within, a.rail.focus.base, a.rail.focus.noPoint], [31725, 46781, 5198]);
+  assert.deepEqual([a.rail.focus.within, a.rail.focus.base, a.rail.focus.noPoint], [31845, 46781, 5198]);
   assert.deepEqual([a.rail.rest.within, a.rail.rest.base, a.rail.rest.noPoint], [41596, 93424, 5469]);
   assert.equal(a.rail.focus.base + a.rail.focus.noPoint, a.value, 'rooms with and without a point add up to the focus');
   // The district with the most rooms outside Bangkok holds more than any Bangkok district.
@@ -31,10 +31,10 @@ test('records Aha: the focus is never every district holding the measure (Phuket
   const {data, index} = load();
   const c = summarizeAreaInsight(data.rows, index, {metric: 'count'});
   assert.equal(c.home, 'PKT');
-  assert.deepEqual(c.areas.map(x => [x.name, x.value]), [['เมืองภูเก็ต', 1024], ['กะทู้', 862]]);
-  assert.deepEqual([c.value, c.homePlacedValue, c.homeValue], [1886, 2222, 2223]);
+  assert.deepEqual(c.areas.map(x => [x.name, x.value]), [['เมืองภูเก็ต', 1023], ['กะทู้', 862]]);
+  assert.deepEqual([c.value, c.homePlacedValue, c.homeValue], [1885, 2221, 2222]);
   assert.equal(c.homeAreaIds.length, 3);
-  assert.deepEqual([c.outside.name, c.outside.value], ['เมืองเชียงใหม่', 870]);
+  assert.deepEqual([c.outside.name, c.outside.value], ['เมืองเชียงใหม่', 869]);
   assert.deepEqual([c.rail.focus.within, c.rail.rest.within], [0, 0], 'no operating station in Phuket: the panel hides the rail line');
 });
 

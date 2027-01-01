@@ -8,6 +8,7 @@ scripts/point-review.json names every row the review touches:
               place of that name in the district; rule read: checked one by one) or the one the stay publishes itself
               (rule page: read on its page; rule register: as the research register holds it). The row says whose point it is (vocab.coord), and its nearest station and shopping place are
               measured as in scripts/build-data.py, from the same two pinned files (meta.context: sha256 is checked).
+  moved       a row whose pin stood outside the building the map draws under its name takes a point well inside that building.
   notCounted  a row the accommodation register itself marks as a duplicate or closed, or a second row of a place that
               another row already counts. It leaves the rows and is named in meta.aliases with the reason.
 Rows keep their order; the dictionaries that name rows by position follow. A second run changes nothing; --check writes
@@ -23,7 +24,7 @@ spec.loader.exec_module(B)
 MAP_ROLE, PAGE_ROLE = 'จุดจากแผนที่ OpenStreetMap ไม่ใช่การสำรวจ', 'จุดจากหน้าทางการของที่พัก ไม่ใช่การสำรวจ'
 BY_ROW = ('inBuilding', 'collections', 'currentNames', 'siteGroups')
 WHY = {'register_duplicate': 'the accommodation register marks the row as a duplicate', 'register_closed': 'the accommodation register marks the stay as closed',
-       'same_place': 'another row already counts this place'}
+       'same_place': 'another row already counts this place', 'closed': 'a dated report says that the stay has closed'}
 
 
 def main():
@@ -70,9 +71,10 @@ def main():
     row = {k: i for i, k in enumerate(cols['key'])}
     op, cx, sh = B.Grid([s for s in stations if s['status'] == 'operating']), B.Grid([s for s in stations if s['status'] == 'construction']), B.Grid(retail)
     station_keys, retail_keys = ('id', 'name', 'nameEn', 'lat', 'lon', 'status', 'lines', 'lineIds'), ('id', 'scId', 'name', 'nameEn', 'group', 'lat', 'lon')
-    for p in review['points']:
+    moved = {m['key']: m['to'] for m in review['moved']['rows']}
+    for p in [*review['points'], *({**m, 'rule': 'building'} for m in review['moved']['rows'])]:
         i = row[p['key']]
-        if cols['lat'][i] is not None and [cols['lat'][i], cols['lon'][i]] != p['to']:
+        if [cols['lat'][i], cols['lon'][i]] not in (p.get('from', [None, None]), p['to'], moved.get(p['key'])):
             raise SystemExit(f"STOP: {p['key']} already has another point")
         lat, lon = p['to']
         cols['lat'][i], cols['lon'][i] = lat, lon
@@ -95,6 +97,7 @@ def main():
     meta['rows'] = n
     by = lambda key, rows: {v: sum(1 for x in rows if x[key] == v) for v in sorted({x[key] for x in rows})}
     meta['pointReview'] = {'readOn': review['readOn'], 'map': review['map'], 'points': {'total': len(review['points']), **by('rule', review['points'])},
+                           'moved': {'total': len(review['moved']['rows']), 'readOn': review['moved']['readOn'], 'rule': review['moved']['rule']},
                            'notCounted': {'total': len(review['notCounted']), **by('why', review['notCounted'])}, 'why': WHY, 'file': 'scripts/point-review.json'}
     after = json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ('\n' if before.endswith('\n') else '')
     if a.check:

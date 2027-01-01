@@ -268,11 +268,21 @@ test('site groups (owner 2026-11-03 select parcels and combine them with hotel o
 test('the point review of 2026-12-26: each point names whose it is, a row that counts twice or no longer is out and named', () => {
   const {raw, data} = load(), review = readJSON('scripts/point-review.json'), byId = new Map(data.rows.map(r => [r.id, r]));
   assert.equal(raw.meta.pointReview.points.total, review.points.length);
+  const moved = new Map(review.moved.rows.map(m => [m.key, m]));
   for (const p of review.points) {
     const r = byId.get(p.key);
-    assert.deepEqual([r.latitude, r.longitude], p.to, p.key);
+    assert.deepEqual([r.latitude, r.longitude], moved.get(p.key)?.to || p.to, p.key);
     assert.match(r.coordRole, ['page', 'register'].includes(p.rule) ? /หน้าทางการของที่พัก/ : /OpenStreetMap/, p.key);
     if (p.rule !== 'register') assert.match(p.osm || p.source, p.rule === 'page' ? /^https:\/\// : /^(node|way|relation)\/\d+$/, p.key);
+  }
+  // a pin that stood outside the building the map draws under the stay's name stands in it now
+  assert.equal(raw.meta.pointReview.moved.total, review.moved.rows.length);
+  for (const m of review.moved.rows) {
+    const r = byId.get(m.key);
+    assert.deepEqual([r.latitude, r.longitude], m.to, m.key);
+    assert.match(r.coordRole, /OpenStreetMap/, m.key);
+    assert.match(m.osm, /^(way|relation)\/\d+$/, m.key);
+    assert.ok(m.metres > 0 && m.from.join() !== m.to.join(), `${m.key}: it stood outside`);
   }
   const gone = new Map(raw.meta.aliases.map(a => [a.venue, a]));
   for (const x of review.notCounted) {
@@ -281,6 +291,8 @@ test('the point review of 2026-12-26: each point names whose it is, a row that c
     if (x.why === 'same_place') assert.ok(byId.has(x.sameAs), `${x.sameAs} counts the place`);
     if (x.why === 'register_duplicate') assert.match(x.name, /ซ้ำ/);
     if (x.why === 'register_closed') assert.match(x.name, /ปิด/);
+    // a stay that closed carries the month it closed and the page that says so
+    if (x.why === 'closed') assert.ok(/^\d{4}-\d{2}(-\d{2})?$/.test(x.on) && /^https:\/\//.test(x.source) && x.readOn >= x.on, x.key);
   }
   // no two reviewed points on one map object: one place, one row
   const objects = review.points.map(p => p.osm).filter(Boolean);

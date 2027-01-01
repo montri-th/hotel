@@ -43,7 +43,7 @@ npm test    # unit tests บนข้อมูลจริง (node --test)
 
 ## ข้อมูล
 
-- `data/hotels.json` — 30,703 รายการที่พักจากชีตวิจัย หลังทบทวนพิกัดและแถวที่นับซ้ำ (`scripts/point-review.json` · DATA_METHOD §4a) (ไม่เผยแพร่ชีตหรือไฟล์ export) — `scripts/build-data.py`
+- `data/hotels.json` — 30,701 รายการที่พักจากชีตวิจัย หลังทบทวนพิกัดและแถวที่นับซ้ำ (`scripts/point-review.json` · DATA_METHOD §4a) (ไม่เผยแพร่ชีตหรือไฟล์ export) — `scripts/build-data.py`
 - `data/area-index.json`, `data/frames/{CODE}.json`, `data/provinces.geojson` — เขต/อำเภอและจังหวัดของ CityMETER production — `scripts/build-boundaries.py`
 - `data/boundary-receipts.json` — ใบรับของทุก response จาก production base info
 - `data/building-units/index.json`, `data/building-units/{CODE}.json` — แหล่งอาคารราย อปท./เขต ตามเกณฑ์ 15% พร้อมจำนวนที่ใช้ตัดสิน — `scripts/build-building-units.py`
