@@ -3,7 +3,7 @@
   "schemaVersion": "1.5.0",
   "documentType": "product-statement",
   "productId": "citymeter-hotel",
-  "productVersion": "0.8.22",
+  "productVersion": "0.8.23",
   "updatedOn": "2027-01-01",
   "dataset_id": "research.TH.hotel",
   "productionDatasetCode": "hotel",
